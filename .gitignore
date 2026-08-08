@@ -108,3 +108,10 @@ Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 
+# =========================
+# 微信小程序开发者工具
+# =========================
+**/project.private.config.json
+
+# npm 构建产物，可由开发者工具重新生成
+**/miniprogram_npm/
