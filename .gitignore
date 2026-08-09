@@ -14,23 +14,14 @@ replay_pid*
 !**/.mvn/wrapper/maven-wrapper.jar
 
 # =========================
-# Vue / Node.js / Vite
+# 微信小程序 / Node.js
 # =========================
+**/project.private.config.json
+**/miniprogram_npm/
 **/node_modules/
 **/dist/
-**/dist-ssr/
 **/coverage/
-**/.vite/
-*.tsbuildinfo
-*.timestamp-*-*.mjs
 .eslintcache
-
-# 测试工具生成内容
-**/__screenshots__/
-**/cypress/videos/
-**/cypress/screenshots/
-**/playwright-report/
-**/test-results/
 
 # =========================
 # IDE / 编辑器
@@ -107,11 +98,3 @@ lerna-debug.log*
 Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
-
-# =========================
-# 微信小程序开发者工具
-# =========================
-**/project.private.config.json
-
-# npm 构建产物，可由开发者工具重新生成
-**/miniprogram_npm/

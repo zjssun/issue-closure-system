@@ -1,12 +1,14 @@
 spring:
+  config:
+    import:
+      - optional:file:./application-local.yaml
+      - optional:file:./issue-rectification-server/application-local.yaml
+
   application:
     name: issue-rectification-server
 
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/issue_rectification?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
-    username: root
-    password: ""
 
 server:
   port: 8080
