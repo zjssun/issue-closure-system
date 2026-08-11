@@ -3,10 +3,8 @@ spring:
     import:
       - optional:file:./application-local.yaml
       - optional:file:./issue-rectification-server/application-local.yaml
-
   application:
     name: issue-rectification-server
-
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
 
@@ -29,3 +27,17 @@ management:
     web:
       exposure:
         include: health,info
+
+app:
+  registration:
+    enabled: true
+    email-code-length: 6
+    email-code-ttl: 10m
+    resend-interval: 60s
+    max-verify-attempts: 5
+    max-email-requests-per-window: 5
+    max-ip-requests-per-window: 20
+    max-registration-requests-per-window: 10
+    rate-limit-window: 1h
+  session:
+    ttl: 7d

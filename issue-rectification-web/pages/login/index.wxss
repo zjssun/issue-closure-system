@@ -1,0 +1,96 @@
+.login-page {
+  min-height: 100vh;
+  padding: 220rpx 48rpx 80rpx;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #eaf1ff 0, #f6f8fc 38%, #f6f8fc 100%);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22rpx;
+  margin-top: 50px;
+  margin-bottom: 64rpx;
+}
+
+.brand-mark {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #2563eb;
+  color: #fff;
+  font-size: 40rpx;
+  font-weight: 700;
+  box-shadow: 0 10rpx 26rpx rgba(37, 99, 235, .24);
+}
+
+.brand-title {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.login-card {
+  padding: 48rpx 40rpx 38rpx;
+  background: #fff;
+  border-radius: 30rpx;
+  box-shadow: 0 20rpx 60rpx rgba(15, 23, 42, .08);
+}
+
+.card-title {
+  margin-bottom: 46rpx;
+  font-size: 38rpx;
+  font-weight: 700;
+  text-align: center;
+}
+
+.field {
+  margin-bottom: 30rpx;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 16rpx;
+  color: #475569;
+  font-size: 27rpx;
+  font-weight: 500;
+}
+
+.field-input {
+  height: 88rpx;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+  border: 2rpx solid #e2e8f0;
+  border-radius: 14rpx;
+  font-size: 28rpx;
+  background: #fff;
+}
+
+.login-button {
+  height: 92rpx;
+  margin-top: 18rpx;
+}
+
+.register-line {
+  display: flex;
+  justify-content: center;
+  margin-top: 32rpx;
+  font-size: 26rpx;
+}
+
+.register-link {
+  margin-left: 14rpx;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.register-closed {
+  margin-top: 30rpx;
+  color: #94a3b8;
+  font-size: 25rpx;
+  text-align: center;
+}

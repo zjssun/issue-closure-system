@@ -1,0 +1,17 @@
+.workbench-page { padding: 180rpx 30rpx 150rpx; }
+.hero-card { padding: 34rpx; border-radius: 26rpx; color: #fff; background: linear-gradient(135deg, #1d4ed8, #3b82f6); box-shadow: 0 16rpx 38rpx rgba(37, 99, 235, .22); }
+.hero-top { display: flex; align-items: center; justify-content: space-between; }
+.welcome { font-size: 40rpx; font-weight: 700; }
+.avatar { width: 84rpx; height: 84rpx; display: flex; justify-content: center; align-items: center; border-radius: 50%; background: rgba(255,255,255,.24); font-size: 36rpx; font-weight: 600; }
+.hero-description { margin-top: 32rpx; font-size: 26rpx; opacity: .9; }
+.section-title { margin: 44rpx 4rpx 22rpx; font-size: 32rpx; font-weight: 700; }
+.entry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20rpx; }
+.entry-card { min-height: 164rpx; padding: 26rpx; box-sizing: border-box; border-radius: 20rpx; background: #fff; box-shadow: 0 6rpx 20rpx rgba(15,23,42,.04); }
+.entry-icon { width: 54rpx; height: 54rpx; display: flex; justify-content: center; align-items: center; border-radius: 14rpx; font-weight: 700; }
+.blue { background: #dbeafe; color: #2563eb; }.orange { background: #ffedd5; color: #ea580c; }.green { background: #dcfce7; color: #16a34a; }.purple { background: #f3e8ff; color: #9333ea; }.slate { background: #e2e8f0; color: #475569; }
+.entry-title { margin-top: 14rpx; font-size: 28rpx; font-weight: 600; }.entry-desc { margin-top: 7rpx; color: #94a3b8; font-size: 22rpx; }
+.empty-project { margin-top: 38rpx; padding: 34rpx; border-radius: 20rpx; background: #fff; text-align: center; }.empty-title { font-size: 29rpx; font-weight: 600; }.empty-text { margin-top: 16rpx; color: #64748b; font-size: 25rpx; line-height: 1.65; }
+.logout-button { margin-top: 32rpx; border: none; background: transparent; color: #64748b; font-size: 26rpx; }
+.loading-state { padding-top: 240rpx; text-align: center; color: #94a3b8; }
+.bottom-nav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 10; display: flex; justify-content: space-around; padding: 14rpx 0 calc(14rpx + env(safe-area-inset-bottom)); background: #fff; border-top: 1rpx solid #e2e8f0; }
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 6rpx; color: #94a3b8; font-size: 22rpx; }.nav-item.active { color: #2563eb; }.nav-icon { font-size: 34rpx; line-height: 38rpx; }

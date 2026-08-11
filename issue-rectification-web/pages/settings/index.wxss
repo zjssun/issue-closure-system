@@ -1,0 +1,13 @@
+.settings-page { min-height: 100vh; padding: 220rpx 28rpx 70rpx; box-sizing: border-box; background: linear-gradient(180deg, #eaf1ff 0, #f6f8fc 38%, #f6f8fc 100%); }
+.page-title { color: #1e3a8a; font-size: 42rpx; font-weight: 700; text-align: center; }
+.settings-card { margin-top: 28rpx; padding: 34rpx 30rpx; border-radius: 24rpx; background: #fff; box-shadow: 0 12rpx 42rpx rgba(15, 23, 42, .06); }
+.account-card { margin-top: 56rpx; }
+.card-title { margin-bottom: 28rpx; font-size: 32rpx; font-weight: 700; }
+.readonly-row { display: flex; align-items: center; justify-content: space-between; gap: 28rpx; padding: 22rpx 0; border-top: 1rpx solid #f1f5f9; font-size: 27rpx; }
+.readonly-row:first-of-type { border-top: 0; padding-top: 0; }
+.row-label { flex: none; color: #64748b; }.row-value { overflow: hidden; color: #334155; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.status { flex: none; padding: 6rpx 13rpx; border-radius: 99rpx; font-size: 23rpx; }.enabled { color: #15803d; background: #dcfce7; }.disabled { color: #b45309; background: #fef3c7; }
+.field { margin-top: 26rpx; }.field-label { display: block; margin-bottom: 14rpx; color: #475569; font-size: 27rpx; font-weight: 500; }.field-input { height: 84rpx; padding: 0 20rpx; box-sizing: border-box; border: 2rpx solid #e2e8f0; border-radius: 14rpx; background: #fff; font-size: 27rpx; }
+.form-button { width: 100%; height: 92rpx; margin-top: 34rpx; }
+.role-note { margin-top: 32rpx; color: #64748b; font-size: 25rpx; line-height: 1.65; text-align: center; }
+.loading-state { padding-top: 240rpx; color: #94a3b8; text-align: center; }

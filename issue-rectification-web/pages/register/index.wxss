@@ -1,0 +1,28 @@
+.register-page {
+  min-height: 100vh;
+  padding: 220rpx 32rpx 64rpx;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #eaf1ff 0, #f6f8fc 38%, #f6f8fc 100%);
+}
+
+.page-title {
+  color: #1e3a8a;
+  font-size: 42rpx;
+  font-weight: 700;
+  text-align: center;
+}
+
+.form-card { margin-top: 56rpx; padding: 36rpx 30rpx; border-radius: 24rpx; background: #fff; box-shadow: 0 12rpx 42rpx rgba(15, 23, 42, .06); }
+.field { margin-bottom: 26rpx; }
+.field-label { display: block; margin-bottom: 14rpx; color: #334155; font-size: 27rpx; font-weight: 500; }
+.field-input { height: 84rpx; padding: 0 20rpx; box-sizing: border-box; border: 2rpx solid #e2e8f0; border-radius: 14rpx; font-size: 27rpx; }
+.code-row { display: flex; gap: 16rpx; }
+.code-input { flex: 1; min-width: 0; }
+.code-button { flex: none; width: 210rpx; height: 84rpx; line-height: 84rpx; margin: 0; padding: 0 8rpx; border-radius: 14rpx; background: #eef4ff; color: #2563eb; font-size: 24rpx; }
+.code-button[disabled] { color: #94a3b8; background: #f1f5f9; }
+.submit-button { height: 92rpx; margin-top: 12rpx; }
+.back-line { display: flex; justify-content: center; margin-top: 34rpx; font-size: 26rpx; }
+.back-link { margin-left: 14rpx; color: #2563eb; font-weight: 600; }
+.closed-page { padding: 220rpx 48rpx; text-align: center; }
+.closed-title { color: #1e3a8a; font-size: 40rpx; font-weight: 700; }
+.back-button { width: 280rpx; height: 84rpx; margin-top: 56rpx; }

@@ -1,0 +1,26 @@
+<view class="login-page">
+  <view class="brand">
+    <view class="brand-mark">整</view>
+    <view class="brand-title">问题整改系统</view>
+  </view>
+
+  <view class="login-card">
+    <view class="card-title">欢迎回来</view>
+
+    <view class="field">
+      <text class="field-label">账号名或邮箱</text>
+      <input class="field-input" placeholder="请输入账号名或邮箱" value="{{identifier}}" maxlength="254" bindinput="onIdentifierInput" />
+    </view>
+    <view class="field">
+      <text class="field-label">密码</text>
+      <input class="field-input" placeholder="请输入密码" value="{{password}}" password maxlength="64" bindinput="onPasswordInput" confirm-type="done" bindconfirm="submitLogin" />
+    </view>
+
+    <button class="primary-button login-button" loading="{{loading}}" disabled="{{loading}}" bindtap="submitLogin">登录</button>
+    <view class="register-line" wx:if="{{configLoaded && registrationEnabled}}">
+      <text class="muted">还没有系统账号？</text>
+      <text class="register-link" bindtap="goRegister">去注册</text>
+    </view>
+    <view class="register-closed" wx:if="{{configLoaded && !registrationEnabled}}">当前未开放自助注册，请联系项目负责人创建账号。</view>
+  </view>
+</view>

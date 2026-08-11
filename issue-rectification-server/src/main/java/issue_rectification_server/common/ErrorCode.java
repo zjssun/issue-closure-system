@@ -1,0 +1,20 @@
+package issue_rectification_server.common;
+
+public final class ErrorCode {
+    private ErrorCode() { }
+    public static final String VALIDATION_ERROR = "VALIDATION_ERROR";
+    public static final String UNAUTHORIZED = "UNAUTHORIZED";
+    public static final String FORBIDDEN = "FORBIDDEN";
+    public static final String USERNAME_ALREADY_EXISTS = "USERNAME_ALREADY_EXISTS";
+    public static final String EMAIL_ALREADY_EXISTS = "EMAIL_ALREADY_EXISTS";
+    public static final String EMAIL_CODE_INVALID = "EMAIL_CODE_INVALID";
+    public static final String EMAIL_CODE_EXPIRED = "EMAIL_CODE_EXPIRED";
+    public static final String EMAIL_CODE_RATE_LIMITED = "EMAIL_CODE_RATE_LIMITED";
+    public static final String REGISTRATION_RATE_LIMITED = "REGISTRATION_RATE_LIMITED";
+    public static final String EMAIL_SEND_FAILED = "EMAIL_SEND_FAILED";
+    public static final String REGISTRATION_DISABLED = "REGISTRATION_DISABLED";
+    public static final String USER_NOT_FOUND = "USER_NOT_FOUND";
+    public static final String USER_DISABLED = "USER_DISABLED";
+    public static final String CURRENT_PASSWORD_INCORRECT = "CURRENT_PASSWORD_INCORRECT";
+    public static final String VERIFICATION_SERVICE_UNAVAILABLE = "VERIFICATION_SERVICE_UNAVAILABLE";
+}
