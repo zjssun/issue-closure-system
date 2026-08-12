@@ -1,28 +1,37 @@
-<view class="settings-page" wx:if="{{!loading && user}}">
-  <view class="page-title">本人账号设置</view>
+<scroll-view class="settings-scroll" scroll-y="true" wx:if="{{!loading && user}}">
+  <view class="settings-page">
+    <view class="settings-header">
+      <view class="back-button" bindtap="goBack" hover-class="back-button-hover" hover-stay-time="100" aria-role="button" aria-label="返回上一页">
+        <text class="back-chevron">‹</text>
+        <text>返回</text>
+      </view>
+    </view>
 
-  <view class="settings-card account-card">
-    <view class="card-title">账号信息</view>
-    <view class="readonly-row"><text class="row-label">登录账号</text><text class="row-value">{{user.username}}</text></view>
-    <view class="readonly-row"><text class="row-label">已认证邮箱</text><text class="row-value">{{user.email}}</text></view>
-    <view class="readonly-row"><text class="row-label">账号状态</text><text class="status {{user.enabled ? 'enabled' : 'disabled'}}">{{user.enabled ? '已启用' : '已停用'}}</text></view>
+    <view class="page-title">账号设置</view>
+
+    <view class="settings-card account-card">
+      <view class="card-title">账号信息</view>
+      <view class="readonly-row"><text class="row-label">登录账号</text><text class="row-value">{{user.username}}</text></view>
+      <view class="readonly-row"><text class="row-label">已认证邮箱</text><text class="row-value">{{user.email}}</text></view>
+      <view class="readonly-row"><text class="row-label">账号状态</text><text class="status {{user.enabled ? 'enabled' : 'disabled'}}">{{user.enabled ? '已启用' : '已停用'}}</text></view>
+    </view>
+
+    <view class="settings-card">
+      <view class="card-title">修改姓名</view>
+      <view class="field"><text class="field-label">姓名</text><input class="field-input" value="{{displayName}}" maxlength="50" placeholder="请输入姓名" bindinput="onProfileInput" /></view>
+      <button class="primary-button form-button" loading="{{savingProfile}}" disabled="{{savingProfile}}" bindtap="saveProfile">保存姓名</button>
+    </view>
+
+    <view class="settings-card">
+      <view class="card-title">修改密码</view>
+      <view class="field"><text class="field-label">原密码</text><input class="field-input" data-field="currentPassword" value="{{currentPassword}}" password maxlength="64" placeholder="请输入原密码" bindinput="onPasswordInput" /></view>
+      <view class="field"><text class="field-label">新密码</text><input class="field-input" data-field="newPassword" value="{{newPassword}}" password maxlength="64" placeholder="至少 8 位" bindinput="onPasswordInput" /></view>
+      <view class="field"><text class="field-label">确认新密码</text><input class="field-input" data-field="confirmPassword" value="{{confirmPassword}}" password maxlength="64" placeholder="请再次输入新密码" bindinput="onPasswordInput" /></view>
+      <button class="primary-button form-button" loading="{{savingPassword}}" disabled="{{savingPassword}}" bindtap="changePassword">修改密码</button>
+    </view>
+
+    <button class="logout-button" bindtap="logout">退出登录</button>
   </view>
-
-  <view class="settings-card">
-    <view class="card-title">修改姓名</view>
-    <view class="field"><text class="field-label">姓名</text><input class="field-input" value="{{displayName}}" maxlength="50" placeholder="请输入姓名" bindinput="onProfileInput" /></view>
-    <button class="primary-button form-button" loading="{{savingProfile}}" disabled="{{savingProfile}}" bindtap="saveProfile">保存姓名</button>
-  </view>
-
-  <view class="settings-card">
-    <view class="card-title">修改密码</view>
-    <view class="field"><text class="field-label">原密码</text><input class="field-input" data-field="currentPassword" value="{{currentPassword}}" password maxlength="64" placeholder="请输入原密码" bindinput="onPasswordInput" /></view>
-    <view class="field"><text class="field-label">新密码</text><input class="field-input" data-field="newPassword" value="{{newPassword}}" password maxlength="64" placeholder="至少 8 位" bindinput="onPasswordInput" /></view>
-    <view class="field"><text class="field-label">确认新密码</text><input class="field-input" data-field="confirmPassword" value="{{confirmPassword}}" password maxlength="64" placeholder="请再次输入新密码" bindinput="onPasswordInput" /></view>
-    <button class="primary-button form-button" loading="{{savingPassword}}" disabled="{{savingPassword}}" bindtap="changePassword">修改密码</button>
-  </view>
-
-  <view class="role-note">项目角色在项目成员管理中维护。</view>
-</view>
+</scroll-view>
 
 <view class="loading-state" wx:else>正在加载账号信息…</view>

@@ -1,3 +1,4 @@
+const authApi = require('../../services/auth')
 const authStore = require('../../stores/auth')
 const userApi = require('../../services/user')
 
@@ -33,6 +34,22 @@ Page({
     }).finally(() => this.setData({ loading: false }))
   },
 
+  goBack() {
+    if (getCurrentPages().length > 1) {
+      wx.navigateBack({ delta: 1 })
+      return
+    }
+    wx.reLaunch({ url: '/pages/workbench/index' })
+  },
+  logout() {
+    wx.showModal({ title: '退出登录', content: '确认退出当前账号吗？', success: (result) => {
+      if (!result.confirm) return
+      authApi.logout().catch(() => {}).finally(() => {
+        authStore.clearSession()
+        wx.reLaunch({ url: '/pages/login/index' })
+      })
+    } })
+  },
   onProfileInput(event) {
     this.setData({ displayName: event.detail.value })
   },
