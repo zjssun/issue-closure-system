@@ -1,0 +1,51 @@
+<view class="project-list-page">
+  <view class="project-list-header">
+    <view class="back-button" bindtap="goBack" hover-class="back-button-hover" hover-stay-time="100" aria-role="button" aria-label="返回上一页">
+      <text class="back-chevron">‹</text>
+      <text>返回</text>
+    </view>
+  </view>
+  <view class="search-bar"><text class="search-icon">⌕</text><input class="search-input" value="{{keyword}}" placeholder="搜索项目名称或编码" confirm-type="search" bindinput="onKeywordInput" bindconfirm="search" /><text class="clear-text" wx:if="{{keyword}}" bindtap="clearSearch">清除</text></view>
+  <view class="project-list" wx:if="{{projects.length}}">
+    <view class="project-card" wx:for="{{projects}}" wx:key="id" bindtap="openProject" data-id="{{item.id}}" hover-class="project-card-hover" hover-stay-time="80">
+      <view class="card-head">
+        <view class="project-name">{{item.name}}</view>
+        <view class="status-pill {{item.status === 'ACTIVE' ? 'status-active' : 'status-inactive'}}">{{item.statusLabel}}</view>
+      </view>
+      <view class="project-code">{{item.code}}</view>
+      <view class="project-description" wx:if="{{item.description}}">{{item.description}}</view>
+      <view class="project-meta"><text>负责人：{{item.managerText}}</text><text>{{item.memberCount}} 名成员</text></view>
+      <view class="card-footer">
+        <view class="role-pill role-{{item.currentUserRole}}">{{item.roleLabel}}</view><button wx:if="{{item.canEdit}}" class="edit-link" size="mini" catchtap="openEdit" data-id="{{item.id}}">编辑</button>
+      </view>
+    </view>
+  </view>
+  <view class="state-card" wx:if="{{loading}}"><text class="muted">正在加载项目…</text></view>
+  <view class="state-card" wx:elif="{{failed}}"><text>项目加载失败</text><button class="secondary-button retry-button" bindtap="retry">重新加载</button></view>
+  <view class="state-card" wx:elif="{{!projects.length}}">
+    <view class="empty-icon">
+      <image class="empty-icon-image" src="/assets/icons/project-empty.svg" mode="aspectFit" />
+    </view>
+    <view class="empty-title">暂无项目</view>
+    <view class="empty-text">可以新建项目或等待项目负责人邀请。</view>
+  </view>
+  <view class="load-more" wx:if="{{projects.length && hasMore && !loadingMore}}">上拉加载更多</view>
+  <view class="load-more" wx:if="{{loadingMore}}">正在加载更多…</view>
+  <view class="load-more" wx:if="{{projects.length && !hasMore && !loading}}">没有更多项目了</view>
+  <button class="primary-button create-button" bindtap="openCreate">＋ 新建项目</button>
+</view>
+<view class="modal-mask" wx:if="{{formVisible}}" bindtap="closeForm">
+  <view class="project-form" catchtap="preventClose">
+    <view class="form-title">{{formMode === 'create' ? '新建项目' : '编辑项目'}}</view>
+    <view class="field"><text class="field-label">项目名称</text><input class="field-input" value="{{formName}}" maxlength="100" placeholder="请输入项目名称" data-field="formName" bindinput="onFormInput" /></view>
+    <view class="field" wx:if="{{formMode === 'create'}}"><text class="field-label">项目编码</text><input class="field-input" value="{{formCode}}" maxlength="30" placeholder="例如 QUALITY-001" data-field="formCode" bindinput="onFormInput" /></view>
+    <view class="field"><text class="field-label">项目说明</text><textarea class="field-textarea" value="{{formDescription}}" maxlength="500" placeholder="选填，最多 500 个字符" data-field="formDescription" bindinput="onFormInput" /></view>
+    <view class="field" wx:if="{{formMode === 'edit'}}"><text class="field-label">项目状态</text>
+      <view class="status-options">
+        <view class="status-option {{formStatus === 'ACTIVE' ? 'selected' : ''}}" data-status="ACTIVE" bindtap="chooseStatus">进行中</view>
+        <view class="status-option {{formStatus === 'INACTIVE' ? 'selected' : ''}}" data-status="INACTIVE" bindtap="chooseStatus">已停用</view>
+      </view>
+    </view>
+    <view class="form-actions"><button class="cancel-button" disabled="{{submitting}}" bindtap="closeForm">取消</button><button class="primary-button submit-button" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submitForm">保存</button></view>
+  </view>
+</view>

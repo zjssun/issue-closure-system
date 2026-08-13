@@ -2,6 +2,7 @@ package issue_rectification_server.common;
 
 public final class ErrorCode {
     private ErrorCode() { }
+
     public static final String VALIDATION_ERROR = "VALIDATION_ERROR";
     public static final String UNAUTHORIZED = "UNAUTHORIZED";
     public static final String FORBIDDEN = "FORBIDDEN";
@@ -17,4 +18,12 @@ public final class ErrorCode {
     public static final String USER_DISABLED = "USER_DISABLED";
     public static final String CURRENT_PASSWORD_INCORRECT = "CURRENT_PASSWORD_INCORRECT";
     public static final String VERIFICATION_SERVICE_UNAVAILABLE = "VERIFICATION_SERVICE_UNAVAILABLE";
+
+    public static final String PROJECT_NOT_FOUND = "PROJECT_NOT_FOUND";
+    public static final String PROJECT_CODE_ALREADY_EXISTS = "PROJECT_CODE_ALREADY_EXISTS";
+    public static final String PROJECT_MEMBER_NOT_FOUND = "PROJECT_MEMBER_NOT_FOUND";
+    public static final String PROJECT_MEMBER_ALREADY_EXISTS = "PROJECT_MEMBER_ALREADY_EXISTS";
+    public static final String INVALID_PROJECT_ROLE = "INVALID_PROJECT_ROLE";
+    public static final String LAST_PROJECT_MANAGER_REQUIRED = "LAST_PROJECT_MANAGER_REQUIRED";
+    public static final String MEMBER_HAS_OPEN_ISSUES = "MEMBER_HAS_OPEN_ISSUES";
 }

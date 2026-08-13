@@ -1,0 +1,77 @@
+<scroll-view class="project-detail-scroll" scroll-y="true" enhanced="true" show-scrollbar="false" wx:if="{{!loading && project}}">
+<view class="project-detail-page">
+  <view class="top-bar">
+    <view class="back-button" bindtap="goBack"><text class="back-chevron">‹</text><text>返回</text></view>
+    <view class="top-title">项目详情</view>
+    <view class="top-placeholder"></view>
+  </view>
+  <view class="overview-card">
+    <view class="overview-head">
+      <view>
+        <view class="project-name">{{project.name}}</view>
+        <view class="project-code">{{project.code}}</view>
+      </view>
+      <view class="status-pill {{project.status === 'ACTIVE' ? 'status-active' : 'status-inactive'}}">{{project.statusLabel}}</view>
+    </view>
+    <view class="overview-row"><text class="overview-label">项目负责人</text><text class="overview-value">{{project.managerText}}</text></view>
+    <view class="overview-row"><text class="overview-label">项目成员</text><text class="overview-value">{{project.memberCount}} 人</text></view>
+    <view class="overview-description" wx:if="{{project.description}}">{{project.description}}</view>
+    <view class="my-role">你的角色：<text class="role-text">{{project.roleLabel}}</text></view>
+  </view>
+  <view class="section-title">快捷入口</view>
+  <view class="shortcut-grid">
+    <view class="shortcut-card" bindtap="showUnavailable"><text class="shortcut-icon">▤</text><text>项目问题</text></view>
+    <view class="shortcut-card" bindtap="showUnavailable"><text class="shortcut-icon">＋</text><text>登记问题</text></view>
+    <view class="shortcut-card" bindtap="showUnavailable"><text class="shortcut-icon">◔</text><text>项目统计</text></view>
+  </view>
+  <view class="section-head">
+    <view class="section-title member-title">项目成员</view><text class="member-count">{{members.length}} 人</text>
+  </view>
+  <view class="member-list">
+    <view class="member-card" wx:for="{{members}}" wx:key="userId">
+      <view class="member-avatar">{{item.avatarText}}</view>
+      <view class="member-info">
+        <view class="member-name">{{item.displayName}}</view>
+        <view class="member-username">{{item.username}}</view>
+        <view class="member-joined">加入于 {{item.joinedAtText}}</view>
+      </view>
+      <view class="member-side">
+        <view class="role-pill role-{{item.projectRole}}">{{item.roleLabel}}</view>
+        <view class="member-actions" wx:if="{{project.canManageMembers}}"><text class="member-action" bindtap="openRolePanel" data-member="{{item}}">角色</text><text class="member-action danger" bindtap="confirmRemove" data-member="{{item}}">移除</text></view>
+      </view>
+    </view>
+  </view>
+  <view class="manage-card" wx:if="{{project.canManageMembers}}">
+    <view class="manage-title">添加成员</view>
+    <view class="manage-tip">通过账号或邮箱查找用户并加入项目</view>
+    <view class="candidate-search"><input class="candidate-input" value="{{candidateKeyword}}" placeholder="输入完整账号或邮箱" confirm-type="search" bindinput="onCandidateInput" bindconfirm="searchCandidate" /><button class="candidate-button" loading="{{candidateLoading}}" disabled="{{candidateLoading}}" bindtap="searchCandidate">搜索</button></view>
+    <view class="candidate-state" wx:if="{{candidateLoading}}">正在查找邀请对象…</view>
+    <view class="candidate-state error" wx:elif="{{candidateFailed}}">查找失败，<text bindtap="retryCandidate">重新查找</text></view>
+    <view class="candidate-state" wx:elif="{{candidateSearched && !candidates.length}}">没有可邀请的用户</view>
+    <view class="candidate-row" wx:for="{{candidates}}" wx:key="userId">
+      <view>
+        <view class="candidate-name">{{item.displayName}}</view>
+        <view class="candidate-username">{{item.username}}</view>
+      </view><button class="add-button" bindtap="addCandidate" data-user-id="{{item.userId}}">添加</button>
+    </view>
+  </view>
+  <view class="danger-card" wx:if="{{project.canEdit}}">
+    <view class="danger-title">删除项目</view>
+    <view class="danger-tip">删除后项目将不再显示在项目列表中，请谨慎操作。</view>
+    <button class="delete-project-button" loading="{{deleting}}" disabled="{{deleting}}" bindtap="confirmDeleteProject">删除项目</button>
+  </view>
+</view>
+</scroll-view>
+<view class="state-page" wx:elif="{{loading}}">正在加载项目…</view>
+<view class="state-page" wx:elif="{{failed}}">
+  <view>项目加载失败</view><button class="secondary-button state-retry" bindtap="retry">重新加载</button>
+</view>
+<view class="modal-mask" wx:if="{{rolePanelVisible}}" bindtap="closeRolePanel">
+  <view class="role-panel" catchtap="preventClose">
+    <view class="panel-title">调整项目角色</view>
+    <view class="panel-member">{{selectedMember.displayName}} · {{selectedMember.username}}</view>
+    <view class="role-option {{selectedMember.projectRole === 'MEMBER' ? 'selected' : ''}}" data-role="MEMBER" bindtap="changeRole">项目成员</view>
+    <view class="role-option {{selectedMember.projectRole === 'RECTIFIER' ? 'selected' : ''}}" data-role="RECTIFIER" bindtap="changeRole">整改成员</view>
+    <view class="role-option {{selectedMember.projectRole === 'MANAGER' ? 'selected' : ''}}" data-role="MANAGER" bindtap="changeRole">项目负责人</view><button class="panel-cancel" disabled="{{changingRole}}" bindtap="closeRolePanel">取消</button>
+  </view>
+</view>

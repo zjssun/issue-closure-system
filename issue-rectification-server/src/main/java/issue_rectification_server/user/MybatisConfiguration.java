@@ -12,7 +12,13 @@ import java.time.LocalDateTime;
 public class MybatisConfiguration {
     @Bean MybatisPlusInterceptor mybatisPlusInterceptor() { MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor(); interceptor.addInnerInterceptor(new PaginationInnerInterceptor()); return interceptor; }
     @Bean MetaObjectHandler auditMetaObjectHandler() { return new MetaObjectHandler() {
-        @Override public void insertFill(MetaObject metaObject) { LocalDateTime now = LocalDateTime.now(); strictInsertFill(metaObject, "createdAt", LocalDateTime.class, now); strictInsertFill(metaObject, "updatedAt", LocalDateTime.class, now); }
+        @Override
+        public void insertFill(MetaObject metaObject) {
+            LocalDateTime now = LocalDateTime.now();
+            strictInsertFill(metaObject, "createdAt", LocalDateTime.class, now);
+            strictInsertFill(metaObject, "joinedAt", LocalDateTime.class, now);
+            strictInsertFill(metaObject, "updatedAt", LocalDateTime.class, now);
+        }
         @Override public void updateFill(MetaObject metaObject) { strictUpdateFill(metaObject, "updatedAt", LocalDateTime.class, LocalDateTime.now()); }
     }; }
 }

@@ -1,6 +1,6 @@
 <view class="login-page">
   <view class="brand">
-    <view class="brand-mark">整</view>
+    <view class="brand-mark"><image class="brand-mark-icon" src="/assets/icons/login-brand.svg" mode="aspectFit" /></view>
     <view class="brand-title">问题整改系统</view>
   </view>
 
