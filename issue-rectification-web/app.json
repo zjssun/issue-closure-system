@@ -8,7 +8,9 @@
     "pages/project/detail/index",
     "pages/issue/list/index",
     "pages/issue/create/index",
-    "pages/issue/detail/index"
+    "pages/issue/detail/index",
+    "pages/rectification/submit/index",
+    "pages/rectification/mine/index"
   ],
   "window": {
     "navigationBarBackgroundColor": "#f6f8fc",

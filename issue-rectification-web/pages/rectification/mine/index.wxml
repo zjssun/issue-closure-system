@@ -1,0 +1,35 @@
+<scroll-view class="mine-scroll" scroll-y="true" enhanced="true" show-scrollbar="false" refresher-enabled="true" refresher-triggered="{{refreshing}}" bindrefresherrefresh="onRefresh" bindscrolltolower="onReachBottom">
+  <view class="page">
+    <view class="top-bar">
+      <view class="back" bindtap="goBack">‹ 返回</view>
+      <view class="title">我的整改</view>
+      <view class="filter-link" bindtap="toggleFilters">筛选</view>
+    </view>
+    <view class="search-row"><input value="{{filters.keyword}}" placeholder="搜索问题编号或标题" bindinput="onKeyword" confirm-type="search" bindconfirm="search" /><button bindtap="search">搜索</button></view>
+    <view class="filters" wx:if="{{filterExpanded}}">
+      <picker range="{{projectOptions}}" range-key="label" value="{{filters.projectIndex}}" bindchange="onPicker" data-field="projectIndex">
+        <view class="picker">{{projectOptions[filters.projectIndex].label}}⌄</view>
+      </picker>
+      <picker range="{{statusOptions}}" range-key="label" value="{{filters.statusIndex}}" bindchange="onPicker" data-field="statusIndex">
+        <view class="picker">{{statusOptions[filters.statusIndex].label}}⌄</view>
+      </picker>
+      <picker range="{{overdueOptions}}" range-key="label" value="{{filters.overdueIndex}}" bindchange="onPicker" data-field="overdueIndex">
+        <view class="picker">{{overdueOptions[filters.overdueIndex].label}}⌄</view>
+      </picker><text class="reset" bindtap="resetFilters">重置筛选</text>
+    </view>
+    <view class="state" wx:if="{{loading}}">正在加载整改任务…</view>
+    <view class="state error" wx:elif="{{failed}}"><text>整改任务加载失败</text><button bindtap="retry">重试</button></view>
+    <view class="state" wx:elif="{{!items.length}}">暂无符合条件的整改任务</view>
+    <block wx:else>
+      <view class="task-card" wx:for="{{items}}" wx:key="id" bindtap="openIssue" data-id="{{item.id}}">
+        <view class="card-head"><text class="issue-no">{{item.issueNo}}</text><text class="status status-{{item.status}}">{{item.statusLabel}}</text></view>
+        <view class="task-title">{{item.title}}</view>
+        <view class="project">{{item.project.name}} · {{item.project.code}}</view>
+        <view class="meta-row"><text class="priority priority-{{item.priority}}">{{item.priorityLabel}}优先级</text><text class="due {{item.overdue ? 'overdue' : ''}}">{{item.overdue ? '已超期 · ' : '周期 · '}}{{item.rectificationPeriodText}}</text></view>
+        <view class="card-foot"><text>更新于 {{item.updatedAtText}}</text><button wx:if="{{item.canProcess}}" catchtap="processIssue" data-id="{{item.id}}">去处理</button><text wx:else>查看详情 ›</text></view>
+      </view>
+      <view class="loading-more" wx:if="{{loadingMore}}">正在加载更多…</view>
+      <view class="loading-more" wx:elif="{{!hasMore && items.length}}">已加载全部任务</view>
+    </block>
+  </view>
+</scroll-view>

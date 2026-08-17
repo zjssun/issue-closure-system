@@ -1,46 +1,99 @@
-<scroll-view class="detail-scroll" scroll-y="true" enhanced="true" show-scrollbar="false" wx:if="{{!loading && issue}}">
+<scroll-view class="detail-scroll" scroll-y="true" enhanced="true" show-scrollbar="false" refresher-enabled="true" refresher-triggered="{{refreshing}}" bindrefresherrefresh="onRefresh" wx:if="{{!loading && issue}}">
   <view class="detail-page">
-    <view class="top-bar"><view class="back-button" bindtap="goBack"><text class="back-chevron">‹</text><text>返回</text></view><view class="top-title">问题详情</view><view class="top-placeholder"></view></view>
+    <view class="top-bar">
+      <view class="back-button" bindtap="goBack">‹ 返回</view>
+      <view class="page-title">问题详情</view>
+      <view class="top-placeholder"></view>
+    </view>
     <view class="hero-card">
-      <view class="hero-head"><text class="issue-no">{{issue.issueNo}}</text><view class="status-pill status-{{issue.status}}">{{issue.statusLabel}}</view></view>
+      <view class="hero-head"><text class="issue-no">{{issue.issueNo}}</text><text class="status-pill status-{{issue.status}}">{{issue.statusLabel}}</text></view>
       <view class="issue-title">{{issue.title}}</view>
-      <view class="tag-row"><text class="tag priority-{{issue.priority}}">{{issue.priorityLabel}}</text><text class="tag type-tag">{{issue.typeLabel}}</text><text class="tag overdue-tag" wx:if="{{issue.overdue}}">已超期</text></view>
+      <view class="tag-row"><text class="tag priority-{{issue.priority}}">{{issue.priorityLabel}}优先级</text><text class="tag type-tag">{{issue.typeLabel}}</text><text class="tag overdue-tag" wx:if="{{issue.overdue}}">已超期</text></view>
     </view>
-
-    <view class="info-card responsibility-card">
-      <view class="section-title">当前责任</view>
-      <view class="info-grid"><view class="info-item"><text class="info-label">正式责任人</text><text class="info-value">{{issue.assigneeName}}</text></view><view class="info-item"><text class="info-label">整改期限</text><text class="info-value {{issue.overdue ? 'danger-text' : ''}}">{{issue.dueDateText}}</text></view><view class="info-item wide"><text class="info-label">建议责任人</text><text class="info-value">{{issue.suggestedAssigneeName}}</text></view></view>
-    </view>
-
     <view class="info-card">
-      <view class="section-title">问题信息</view>
-      <view class="info-row link-row" bindtap="openProject"><text class="info-label">所属项目</text><text class="info-value link-value">{{issue.project.name}} · {{issue.project.code}} ›</text></view>
-      <view class="info-row"><text class="info-label">问题类型</text><text class="info-value">{{issue.typeLabel}}</text></view>
-      <view class="info-row"><text class="info-label">问题位置</text><text class="info-value">{{issue.locationText}}</text></view>
-      <view class="info-row"><text class="info-label">创建人</text><text class="info-value">{{issue.creatorName}}</text></view>
-      <view class="info-row"><text class="info-label">创建时间</text><text class="info-value">{{issue.createdAtText}}</text></view>
-    </view>
-
-    <view class="info-card"><view class="section-title">问题描述</view><text class="description" user-select="true">{{issue.description}}</text></view>
-
-    <view class="info-card">
-      <view class="section-head"><view class="section-title">附件</view><text class="count-text">{{issue.attachments.length}} 个</text></view>
-      <view class="empty-inline" wx:if="{{!issue.attachments.length}}">未上传附件</view>
-      <view class="attachment-row" wx:for="{{issue.attachments}}" wx:key="id" data-id="{{item.id}}" bindtap="openAttachment">
-        <view class="file-icon">{{item.previewable ? '图' : '件'}}</view><view class="file-main"><view class="file-name">{{item.originalName}}</view><view class="file-meta">{{item.sizeText}} · {{item.previewable ? '点击预览' : '点击下载并打开'}}</view></view><text class="file-action">{{downloadingId === item.id ? '处理中…' : '打开'}}</text>
+      <view class="section-title">处理信息</view>
+      <view class="info-grid">
+        <view class="info-item"><text class="info-label">责任人</text><text class="info-value">{{issue.assigneeName}}</text></view>
+        <view class="info-item"><text class="info-label">整改开始</text><text class="info-value">{{issue.rectificationStartDateText}}</text></view>
+        <view class="info-item"><text class="info-label">整改结束</text><text class="info-value {{issue.overdue ? 'danger-text' : ''}}">{{issue.dueDateText}}</text></view>
+        <view class="info-item"><text class="info-label">建议责任人</text><text class="info-value">{{issue.suggestedAssigneeName}}</text></view>
+        <view class="info-item"><text class="info-label">最后更新</text><text class="info-value">{{issue.updatedAtText}}</text></view>
       </view>
     </view>
-
     <view class="info-card">
-      <view class="section-head"><view class="section-title">处理时间线</view><text class="count-text">{{issue.timeline.length}} 条</text></view>
-      <view class="empty-inline" wx:if="{{!issue.timeline.length}}">暂无操作记录</view>
-      <view class="timeline" wx:else>
-        <view class="timeline-item" wx:for="{{issue.timeline}}" wx:key="id"><view class="timeline-rail"><view class="timeline-dot"></view><view class="timeline-line"></view></view><view class="timeline-content"><view class="timeline-head"><text class="timeline-action">{{item.actionLabel}}</text><text class="timeline-time">{{item.createdAtText}}</text></view><view class="timeline-operator">{{item.operatorName}}</view><view class="timeline-status" wx:if="{{item.statusChangeText}}">{{item.statusChangeText}}</view><view class="timeline-detail" wx:if="{{item.detail}}">{{item.detail}}</view></view></view>
+      <view class="section-title">基本信息</view>
+      <view class="info-row" bindtap="openProject"><text class="info-label">所属项目</text><text class="info-value link-value">{{issue.project.name}} ›</text></view>
+      <view class="info-row"><text class="info-label">登记人</text><text class="info-value">{{issue.creatorName}}</text></view>
+      <view class="info-row"><text class="info-label">位置</text><text class="info-value">{{issue.locationText}}</text></view>
+      <view class="info-row"><text class="info-label">登记时间</text><text class="info-value">{{issue.createdAtText}}</text></view>
+    </view>
+    <view class="info-card">
+      <view class="section-title">问题描述</view><text class="description">{{issue.description}}</text>
+    </view>
+    <view class="info-card">
+      <view class="section-head">
+        <view class="section-title">原始附件</view><text class="count-text">{{issue.attachments.length}} 个</text>
+      </view>
+      <view class="empty-inline" wx:if="{{!issue.attachments.length}}">暂无附件</view>
+      <view class="attachment-row" wx:for="{{issue.attachments}}" wx:key="id" bindtap="openAttachment" data-id="{{item.id}}" data-preview="{{item.previewable}}">
+        <view class="file-icon">附件</view>
+        <view class="file-main">
+          <view class="file-name">{{item.originalName}}</view>
+          <view class="file-meta">{{item.sizeText}}</view>
+        </view><text class="file-action">{{downloadingId === item.id ? '打开中' : (item.previewable ? '预览' : '下载')}}</text>
       </view>
     </view>
-
-    <view class="future-card" bindtap="showUnavailable"><view><view class="future-title">后续处理</view><view class="future-text">分配、整改、验收和关闭将在第 7、8 章接入</view></view><text class="future-arrow">›</text></view>
+    <view class="info-card">
+      <view class="section-head">
+        <view class="section-title">处理时间线</view><text class="count-text">{{issue.timeline.length}} 条</text>
+      </view>
+      <view class="timeline">
+        <view class="timeline-item" wx:for="{{issue.timeline}}" wx:key="id">
+          <view class="timeline-rail">
+            <view class="timeline-dot"></view>
+            <view class="timeline-line"></view>
+          </view>
+          <view class="timeline-content">
+            <view class="timeline-head"><text class="timeline-action">{{item.actionLabel}}</text><text class="timeline-time">{{item.createdAtText}}</text></view>
+            <view class="timeline-operator">操作人：{{item.operatorName}}</view>
+            <view class="timeline-status" wx:if="{{item.statusChangeText}}">{{item.statusChangeText}}</view>
+            <view class="timeline-change" wx:if="{{item.assignmentText}}">{{item.assignmentText}}</view><text class="timeline-detail" wx:if="{{item.detail}}">{{item.detail}}</text>
+            <view class="timeline-files" wx:if="{{item.attachments.length}}">
+              <view class="timeline-file" wx:for="{{item.attachments}}" wx:key="id" wx:for-item="file" bindtap="openAttachment" data-id="{{file.id}}" data-preview="{{file.previewable}}"><text>{{file.originalName}}</text><text>{{file.sizeText}} ›</text></view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="action-space" wx:if="{{issue.hasActions}}"></view>
   </view>
 </scroll-view>
+<view class="bottom-actions" wx:if="{{!loading && issue && issue.hasActions}}"><button class="secondary-action" wx:if="{{issue.canAssign}}" bindtap="openAssign">{{issue.assignLabel}}</button><button class="primary-action" wx:if="{{issue.canStart || issue.canSubmit}}" bindtap="openRectification">{{issue.canSubmit ? '处理整改' : '开始整改'}}</button></view>
 <view class="state-page" wx:elif="{{loading}}">正在加载问题详情…</view>
-<view class="state-page error" wx:elif="{{failed}}"><view>问题不存在或你没有访问权限</view><button class="secondary-button retry-button" bindtap="retry">重新加载</button><view class="back-link" bindtap="goBack">返回问题列表</view></view>
+<view class="state-page error" wx:elif="{{failed}}"><text>问题详情加载失败</text><button class="retry-button" bindtap="retry">重试</button><text class="back-link" bindtap="goBack">返回</text></view>
+<view class="modal-mask" wx:if="{{assignVisible}}" bindtap="closeAssign">
+  <view class="assign-panel" catchtap="stopBubble">
+    <view class="modal-head">
+      <view class="modal-title">{{issue.assignLabel}}</view><text class="modal-close" bindtap="closeAssign">×</text>
+    </view>
+    <view class="modal-loading" wx:if="{{assigneeLoading}}">正在加载整改成员…</view>
+    <block wx:else>
+      <view class="field"><text class="field-label">整改责任人 *</text>
+        <picker range="{{assigneeOptions}}" range-key="displayName" value="{{assigneeIndex}}" bindchange="onAssigneeChange">
+          <view class="picker-value">{{assigneeOptions.length ? assigneeOptions[assigneeIndex].displayName : '暂无可选整改成员'}} <text>⌄</text></view>
+        </picker>
+      </view>
+      <view class="field"><text class="field-label">整改开始日期 *</text>
+        <picker mode="date" start="{{today}}" value="{{assignForm.rectificationStartDate}}" bindchange="onAssignStartDate">
+          <view class="picker-value">{{assignForm.rectificationStartDate || '请选择开始日期'}} <text>⌄</text></view>
+        </picker>
+      </view>
+      <view class="field"><text class="field-label">整改结束日期 *</text>
+        <picker mode="date" start="{{assignForm.rectificationStartDate || today}}" value="{{assignForm.dueDate}}" bindchange="onAssignDueDate">
+          <view class="picker-value">{{assignForm.dueDate || '请选择结束日期'}} <text>⌄</text></view>
+        </picker>
+      </view>
+      <view class="field"><text class="field-label">分配备注</text><textarea class="comment-input" value="{{assignForm.comment}}" placeholder="可填写处理要求" auto-height bindinput="onAssignComment"></textarea></view><button class="primary-button modal-submit" loading="{{assignSubmitting}}" disabled="{{assignSubmitting || !assigneeOptions.length}}" bindtap="submitAssign">确认{{issue.assignLabel}}</button>
+    </block>
+  </view>
+</view>

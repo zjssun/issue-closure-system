@@ -1,0 +1,41 @@
+<scroll-view class="page-scroll" scroll-y="true" enhanced="true" show-scrollbar="false" wx:if="{{!loading && issue}}">
+  <view class="page">
+    <view class="top-bar">
+      <view class="back" bindtap="goBack">‹ 返回</view>
+      <view class="title">整改处理</view>
+      <view class="placeholder"></view>
+    </view>
+    <view class="summary-card">
+      <view class="summary-no">{{issue.issueNo}}</view>
+      <view class="summary-title">{{issue.title}}</view>
+      <view class="summary-row"><text>项目</text><text>{{issue.project.name}}</text></view>
+      <view class="summary-row"><text>状态</text><text class="status">{{issue.statusLabel}}</text></view>
+      <view class="summary-row"><text>责任人</text><text>{{issue.assigneeName}}</text></view>
+      <view class="summary-row"><text>整改周期</text><text>{{issue.rectificationPeriodText}}</text></view>
+    </view><button class="start-button" wx:if="{{issue.canStart}}" loading="{{starting}}" disabled="{{starting}}" bindtap="startRectification">开始整改</button>
+    <view class="submitted-card" wx:if="{{issue.status === 'PENDING_ACCEPTANCE'}}">整改已提交，当前等待项目负责人验收。</view>
+    <block wx:if="{{issue.canSubmit}}">
+      <view class="form-card">
+        <view class="section-title">整改说明 <text>*</text></view><textarea class="description" value="{{description}}" placeholder="请说明整改措施和完成情况，支持换行" auto-height bindinput="onDescription"></textarea>
+      </view>
+      <view class="form-card">
+        <view class="section-head">
+          <view class="section-title">整改附件</view><text class="count">{{files.length}} / 6</text>
+        </view><button class="choose-button" bindtap="chooseFiles" disabled="{{files.length >= 6}}">选择附件</button>
+        <view class="file-row" wx:for="{{files}}" wx:key="key">
+          <view class="file-main">
+            <view class="file-name">{{item.name}}</view>
+            <view class="file-meta">{{item.sizeText}} · <text wx:if="{{item.status === 'uploading'}}">上传中 {{item.progress}}%</text><text wx:elif="{{item.status === 'success'}}" class="success">上传成功</text><text wx:elif="{{item.status === 'failed'}}" class="danger">{{item.error || '上传失败'}}</text><text wx:elif="{{item.status === 'cancelled'}}" class="danger">已取消</text><text wx:else>等待上传</text></view>
+            <view class="progress" wx:if="{{item.status === 'uploading'}}">
+              <view style="width: {{item.progress}}%"></view>
+            </view>
+          </view><text class="file-action" wx:if="{{item.status === 'failed' || item.status === 'cancelled'}}" bindtap="retryFile" data-key="{{item.key}}">重试</text><text class="file-action danger" bindtap="removeFile" data-key="{{item.key}}">移除</text>
+        </view>
+      </view>
+      <view class="submit-space"></view>
+    </block>
+  </view>
+</scroll-view>
+<view class="bottom-submit" wx:if="{{!loading && issue && issue.canSubmit}}"><button class="primary-button" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">提交验收</button></view>
+<view class="state" wx:elif="{{loading}}">正在加载整改任务…</view>
+<view class="state error" wx:elif="{{failed}}"><text>整改任务加载失败</text><button bindtap="retry">重试</button></view>

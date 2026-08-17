@@ -2,7 +2,10 @@ package issue_rectification_server.issue;
 
 import issue_rectification_server.common.BusinessException;
 import issue_rectification_server.common.ErrorCode;
+import issue_rectification_server.issue.entity.AttachmentBusinessPurpose;
+import issue_rectification_server.issue.entity.AttachmentStatus;
 import issue_rectification_server.issue.entity.IssueAttachment;
+import issue_rectification_server.issue.entity.IssueRecord;
 import issue_rectification_server.project.ProjectAccessService;
 import issue_rectification_server.project.ProjectMapper;
 import issue_rectification_server.project.entity.Project;
@@ -22,6 +25,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -31,6 +35,7 @@ class AttachmentServiceTest {
     @Mock private IssueAttachmentMapper attachments;
     @Mock private ProjectAccessService access;
     @Mock private ProjectMapper projects;
+    @Mock private IssueRecordMapper issues;
     @TempDir Path tempDir;
 
     @Test
@@ -95,8 +100,49 @@ class AttachmentServiceTest {
         verify(attachments, never()).selectById(any());
     }
 
+    @Test
+    void rectificationBindingAcceptsOnlyMatchingUserProjectIssueAndPurpose() {
+        AttachmentProperties properties = properties();
+        IssueRecord issue = new IssueRecord();
+        issue.setId(88L);
+        issue.setProjectId(41L);
+        IssueAttachment attachment = rectificationAttachment(31L, 7L, 41L, 88L);
+        when(attachments.selectById(31L)).thenReturn(attachment);
+
+        List<IssueAttachment> result = service(properties).validateRectificationForBinding(7L, issue, List.of(31L));
+
+        assertThat(result).containsExactly(attachment);
+    }
+
+    @Test
+    void rectificationBindingRejectsAttachmentFromAnotherIssue() {
+        AttachmentProperties properties = properties();
+        IssueRecord issue = new IssueRecord();
+        issue.setId(88L);
+        issue.setProjectId(41L);
+        when(attachments.selectById(31L)).thenReturn(rectificationAttachment(31L, 7L, 41L, 99L));
+
+        assertThatThrownBy(() -> service(properties).validateRectificationForBinding(7L, issue, List.of(31L)))
+            .isInstanceOf(BusinessException.class)
+            .extracting(exception -> ((BusinessException) exception).code())
+            .isEqualTo(ErrorCode.RECTIFICATION_ATTACHMENT_INVALID);
+    }
+
+    @Test
+    void bindingUsesConditionalTempUpdateToPreventDoubleBinding() {
+        AttachmentProperties properties = properties();
+        IssueAttachment attachment = rectificationAttachment(31L, 7L, 41L, 88L);
+        when(attachments.bindTemp(eq(31L), eq(41L), eq(7L), eq("RECTIFICATION_SUBMIT"), eq(88L),
+            eq(88L), any(LocalDateTime.class))).thenReturn(1);
+
+        service(properties).bindRectification(List.of(attachment), 88L);
+
+        assertThat(attachment.getStatus()).isEqualTo(AttachmentStatus.BOUND);
+        assertThat(attachment.getIssueId()).isEqualTo(88L);
+        verify(attachments, never()).updateById(any(IssueAttachment.class));
+    }
     private AttachmentService service(AttachmentProperties properties) {
-        return new AttachmentService(attachments, access, projects, properties);
+        return new AttachmentService(attachments, access, projects, issues, properties);
     }
 
     private AttachmentProperties properties() {
@@ -105,6 +151,17 @@ class AttachmentServiceTest {
         return properties;
     }
 
+    private static IssueAttachment rectificationAttachment(Long id, Long uploaderId, Long projectId, Long targetIssueId) {
+        IssueAttachment attachment = new IssueAttachment();
+        attachment.setId(id);
+        attachment.setUploaderId(uploaderId);
+        attachment.setProjectId(projectId);
+        attachment.setTargetIssueId(targetIssueId);
+        attachment.setBusinessPurpose(AttachmentBusinessPurpose.RECTIFICATION_SUBMIT);
+        attachment.setStatus(AttachmentStatus.TEMP);
+        attachment.setCreatedAt(LocalDateTime.now());
+        return attachment;
+    }
     private static Project activeProject() {
         Project project = new Project();
         project.setId(41L);

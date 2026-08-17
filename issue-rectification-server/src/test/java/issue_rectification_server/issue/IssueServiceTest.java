@@ -42,6 +42,7 @@ import static org.mockito.Mockito.when;
 class IssueServiceTest {
     @Mock private IssueRecordMapper issues;
     @Mock private IssueActionRecordMapper actions;
+    @Mock private IssueActionAttachmentMapper actionAttachments;
     @Mock private ProjectMapper projects;
     @Mock private ProjectMemberMapper members;
     @Mock private UserMapper users;
@@ -152,7 +153,7 @@ class IssueServiceTest {
     }
 
     private IssueService service() {
-        return new IssueService(issues, actions, projects, members, users, access, attachmentService, numbers, events);
+        return new IssueService(issues, actions, actionAttachments, projects, members, users, access, attachmentService, numbers, events);
     }
 
     private static CreateIssueRequest request(String title, String description, LocalDate dueDate, List<Long> attachmentIds) {
