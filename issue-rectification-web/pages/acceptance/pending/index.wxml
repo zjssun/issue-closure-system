@@ -1,0 +1,29 @@
+<scroll-view class="page-scroll" scroll-y="true" enhanced="true" show-scrollbar="false" refresher-enabled="true" refresher-triggered="{{refreshing}}" bindrefresherrefresh="onRefresh" bindscrolltolower="onReachBottom">
+  <view class="page">
+    <view class="top-bar"><view class="back" bindtap="goBack">‹ 返回</view><view class="title">待我验收</view><view class="filter-link" bindtap="toggleFilters">{{filterExpanded ? '收起' : '筛选'}}</view></view>
+    <view class="search-row"><input value="{{filters.keyword}}" placeholder="搜索编号或标题" confirm-type="search" bindinput="onKeyword" bindconfirm="search"/><button bindtap="search">搜索</button></view>
+    <view class="filters" wx:if="{{filterExpanded}}">
+      <picker range="{{projectOptions}}" range-key="label" value="{{filters.projectIndex}}" data-field="projectIndex" bindchange="onPicker"><view class="picker">{{projectOptions[filters.projectIndex].label}}</view></picker>
+      <picker range="{{typeOptions}}" range-key="label" value="{{filters.typeIndex}}" data-field="typeIndex" bindchange="onPicker"><view class="picker">{{typeOptions[filters.typeIndex].label}}</view></picker>
+      <picker range="{{priorityOptions}}" range-key="label" value="{{filters.priorityIndex}}" data-field="priorityIndex" bindchange="onPicker"><view class="picker">{{priorityOptions[filters.priorityIndex].label}}</view></picker>
+      <text class="reset" bindtap="resetFilters">重置筛选</text>
+    </view>
+    <view class="state" wx:if="{{loading}}">正在加载待验收任务…</view>
+    <view class="state error" wx:elif="{{failed}}"><text>待验收任务加载失败</text><button bindtap="retry">重试</button></view>
+    <view class="state" wx:elif="{{noManagerProjects}}"><text class="state-title">暂无负责人项目</text><text class="state-desc">只有项目负责人可以查看和处理待验收问题</text></view>
+    <view class="state" wx:elif="{{!items.length}}">暂无符合条件的待验收问题</view>
+    <block wx:else>
+      <view class="task-card" wx:for="{{items}}" wx:key="issueId">
+        <view class="card-head"><text class="issue-no">{{item.issueNo}}</text><text class="submit-count">第 {{item.submissionCount}} 次提交</text></view>
+        <view class="task-title" bindtap="openIssue" data-id="{{item.issueId}}">{{item.title}}</view>
+        <view class="project">{{item.project.name}} · {{item.project.code}}</view>
+        <view class="tag-row"><text class="tag priority-{{item.priority}}">{{item.priorityLabel}}优先级</text><text class="tag type">{{item.typeLabel}}</text><text class="tag overdue" wx:if="{{item.overdue}}">已超期</text></view>
+        <view class="detail-row"><text>责任人</text><text>{{item.assigneeName}}</text></view>
+        <view class="detail-row"><text>整改周期</text><text class="{{item.overdue ? 'danger' : ''}}">{{item.rectificationPeriodText}}</text></view>
+        <view class="card-foot"><view><text>最近提交</text><text class="submit-time">{{item.latestSubmitAtText}}</text></view><button catchtap="openReview" data-id="{{item.issueId}}">验收</button></view>
+      </view>
+      <view class="loading-more" wx:if="{{loadingMore}}">正在加载更多…</view>
+      <view class="loading-more" wx:elif="{{!hasMore && items.length}}">已加载全部任务</view>
+    </block>
+  </view>
+</scroll-view>

@@ -20,5 +20,6 @@ public record ActionRecordResponse(
     LocalDate newRectificationStartDate,
     LocalDate oldDueDate,
     LocalDate newDueDate,
+    Integer roundNo,
     List<AttachmentResponse> attachments,
     LocalDateTime createdAt) { }

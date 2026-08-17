@@ -26,6 +26,7 @@ public class IssueRecord {
     private Long assigneeId;
     private LocalDate rectificationStartDate;
     private LocalDate dueDate;
+    private LocalDateTime closedAt;
     private Long createdBy;
     private Long updatedBy;
     @TableField(fill = FieldFill.INSERT)

@@ -11,6 +11,7 @@ public record IssueActionResponse(
     UserSummaryResponse assignee,
     LocalDate rectificationStartDate,
     LocalDate dueDate,
+    LocalDateTime closedAt,
     Integer version,
     LocalDateTime updatedAt,
     ActionRecordResponse timelineItem) { }

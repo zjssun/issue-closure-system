@@ -193,14 +193,14 @@ page {
 }
 
 .card-foot button {
-  width: 130rpx;
+  width: 150rpx;
   height: 62rpx;
   margin: 0;
   border-radius: 14rpx;
   background: #2563eb;
   color: #fff;
-  font-size: 23rpx;
-  line-height: 62rpx
+  font-size: 20rpx;
+  line-height: 30rpx
 }
 
 .state {

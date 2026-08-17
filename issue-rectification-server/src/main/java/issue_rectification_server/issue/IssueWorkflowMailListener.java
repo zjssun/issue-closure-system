@@ -16,6 +16,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 
 @Component
@@ -38,8 +39,12 @@ public class IssueWorkflowMailListener {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void send(IssueWorkflowMailEvent event) {
-        if (event.type() == IssueWorkflowMailEvent.Type.ASSIGNED) sendAssigned(event);
-        else sendSubmitted(event);
+        switch (event.type()) {
+            case ASSIGNED -> sendAssigned(event);
+            case SUBMITTED -> sendSubmitted(event);
+            case APPROVED -> sendApproved(event);
+            case REJECTED -> sendRejected(event);
+        }
     }
 
     private void sendAssigned(IssueWorkflowMailEvent event) {
@@ -50,13 +55,7 @@ public class IssueWorkflowMailListener {
             + "\n整改开始日期：" + (event.rectificationStartDate() == null ? "未设置" : event.rectificationStartDate())
             + "\n整改结束日期：" + (event.dueDate() == null ? "未设置" : event.dueDate())
             + "\n分配人：" + event.operatorName() + "\n\n请打开问题整改系统微信小程序查看详情。\n\n问题整改系统";
-        try {
-            notifications.sendBusinessNotification("issue-action:" + event.actionRecordId() + ":assigned",
-                "ISSUE_ASSIGNED", user.getId(), user.getEmail(), "ISSUE_ASSIGNED",
-                () -> mail.sendBusinessNotification(user.getEmail(), "问题整改系统 - 新整改任务", content));
-        } catch (RuntimeException exception) {
-            LOG.error("整改分配邮件处理失败，动作记录ID={}，责任人ID={}", event.actionRecordId(), user.getId(), exception);
-        }
+        sendOne(event, user, "assigned", "ISSUE_ASSIGNED", "问题整改系统 - 新整改任务", content, "整改分配");
     }
 
     private void sendSubmitted(IssueWorkflowMailEvent event) {
@@ -66,23 +65,57 @@ public class IssueWorkflowMailListener {
             .eq(ProjectMember::getProjectId, event.projectId()).eq(ProjectMember::getProjectRole, ProjectRole.MANAGER))) {
             if (!sentUsers.add(member.getUserId())) continue;
             User user = users.selectById(member.getUserId());
-            if (!canReceive(user) || !sentEmails.add(user.getEmail().trim().toLowerCase())) continue;
+            if (!canReceive(user) || !sentEmails.add(normalizeEmail(user.getEmail()))) continue;
             String content = "您好：\n\n项目“" + event.projectName() + "”有整改任务已提交，等待验收。\n问题编号："
                 + event.issueNo() + "\n标题：" + event.title() + "\n提交人：" + event.operatorName()
                 + "\n提交时间：" + event.occurredAt().format(TIME)
                 + "\n\n请打开问题整改系统微信小程序查看详情。\n\n问题整改系统";
-            try {
-                notifications.sendBusinessNotification("issue-action:" + event.actionRecordId() + ":submitted",
-                    "ISSUE_SUBMITTED", user.getId(), user.getEmail(), "ISSUE_SUBMITTED",
-                    () -> mail.sendBusinessNotification(user.getEmail(), "问题整改系统 - 整改待验收", content));
-            } catch (RuntimeException exception) {
-                LOG.error("整改提交邮件处理失败，动作记录ID={}，负责人ID={}", event.actionRecordId(), user.getId(), exception);
-            }
+            sendOne(event, user, "submitted", "ISSUE_SUBMITTED", "问题整改系统 - 整改待验收", content, "整改提交");
+        }
+    }
+
+    private void sendRejected(IssueWorkflowMailEvent event) {
+        User user = users.selectById(event.assigneeId());
+        if (!canReceive(user)) return;
+        String content = "您好：\n\n您提交的整改结果已被退回。\n项目：" + event.projectName()
+            + "\n问题编号：" + event.issueNo() + "\n标题：" + event.title()
+            + "\n退回人：" + event.operatorName() + "\n退回时间：" + event.occurredAt().format(TIME)
+            + "\n\n请打开问题整改系统微信小程序查看退回原因并继续整改。\n\n问题整改系统";
+        sendOne(event, user, "rejected", "ISSUE_REJECTED", "问题整改系统 - 整改被退回", content, "整改退回");
+    }
+
+    private void sendApproved(IssueWorkflowMailEvent event) {
+        Set<Long> sentUsers = new HashSet<>();
+        Set<String> sentEmails = new HashSet<>();
+        for (Long userId : new Long[] { event.creatorId(), event.assigneeId() }) {
+            if (userId == null || !sentUsers.add(userId)) continue;
+            User user = users.selectById(userId);
+            if (!canReceive(user) || !sentEmails.add(normalizeEmail(user.getEmail()))) continue;
+            String content = "您好：\n\n问题整改已验收通过并关闭。\n项目：" + event.projectName()
+                + "\n问题编号：" + event.issueNo() + "\n标题：" + event.title()
+                + "\n验收人：" + event.operatorName() + "\n关闭时间：" + event.occurredAt().format(TIME)
+                + "\n\n请打开问题整改系统微信小程序查看完整处理记录。\n\n问题整改系统";
+            sendOne(event, user, "approved", "ISSUE_APPROVED", "问题整改系统 - 问题已关闭", content, "问题关闭");
+        }
+    }
+
+    private void sendOne(IssueWorkflowMailEvent event, User user, String eventSuffix, String templateCode,
+                         String subject, String content, String logAction) {
+        try {
+            notifications.sendBusinessNotification("issue-action:" + event.actionRecordId() + ":" + eventSuffix,
+                templateCode, user.getId(), user.getEmail(), templateCode,
+                () -> mail.sendBusinessNotification(user.getEmail(), subject, content));
+        } catch (RuntimeException exception) {
+            LOG.error("{}邮件处理失败，动作记录ID={}，收件人ID={}", logAction, event.actionRecordId(), user.getId(), exception);
         }
     }
 
     private static boolean canReceive(User user) {
         return user != null && Boolean.TRUE.equals(user.getEnabled()) && user.getEmailVerifiedAt() != null
             && user.getEmail() != null && !user.getEmail().isBlank();
+    }
+
+    private static String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
     }
 }

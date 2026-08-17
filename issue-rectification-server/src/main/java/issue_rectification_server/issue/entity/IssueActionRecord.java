@@ -35,6 +35,7 @@ public class IssueActionRecord {
     private Long resultAssigneeId;
     private LocalDate resultRectificationStartDate;
     private LocalDate resultDueDate;
+    private LocalDateTime resultClosedAt;
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 }

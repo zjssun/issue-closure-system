@@ -5,7 +5,7 @@ const authStore = require('../../../stores/auth')
 const TYPE_LABELS = { QUALITY: '质量', SAFETY: '安全', SCHEDULE: '进度', OTHER: '其他' }
 const PRIORITY_LABELS = { LOW: '低', MEDIUM: '中', HIGH: '高' }
 const STATUS_LABELS = { PENDING_ASSIGNMENT: '待分配', PENDING_RECTIFICATION: '待整改', RECTIFYING: '整改中', PENDING_ACCEPTANCE: '待验收', CLOSED: '已关闭' }
-const ACTION_LABELS = { CREATE: '登记问题', ASSIGN: '分配整改', REASSIGN: '重新分配', START: '开始整改', SUBMIT: '提交整改' }
+const ACTION_LABELS = { CREATE: '登记问题', ASSIGN: '分配整改', REASSIGN: '重新分配', START: '开始整改', SUBMIT: '提交整改', APPROVE: '验收通过', REJECT: '退回整改' }
 
 function uuidV4() {
   const bytes = Array.from({ length: 16 }, () => Math.floor(Math.random() * 256))
@@ -54,7 +54,9 @@ Page({
         ? `${oldName} → ${newName}；整改周期 ${newPeriod}`
         : (item.actionType === 'REASSIGN' ? `${oldName} → ${newName}；整改周期 ${oldPeriod} → ${newPeriod}` : '')
       return Object.assign({}, item, {
-        actionLabel: ACTION_LABELS[item.actionType] || item.actionType,
+        actionLabel: item.roundNo && item.actionType === 'SUBMIT' ? `第 ${item.roundNo} 次提交整改`
+          : (item.roundNo && item.actionType === 'REJECT' ? `第 ${item.roundNo} 次验收退回`
+            : (item.roundNo && item.actionType === 'APPROVE' ? `第 ${item.roundNo} 次验收通过` : (ACTION_LABELS[item.actionType] || item.actionType))),
         operatorName: item.operator ? item.operator.displayName : '系统用户', createdAtText: dateTimeText(item.createdAt),
         statusChangeText: item.toStatus ? `${item.fromStatus ? (STATUS_LABELS[item.fromStatus] || item.fromStatus) : '无状态'} → ${STATUS_LABELS[item.toStatus] || item.toStatus}` : '',
         assignmentText, attachments: (item.attachments || []).map((file) => Object.assign({}, file, { sizeText: fileSizeText(file.fileSize) })),
@@ -67,8 +69,9 @@ Page({
       suggestedAssigneeName: issue.suggestedAssignee ? issue.suggestedAssignee.displayName : '未建议', assigneeName: issue.assignee ? issue.assignee.displayName : '待分配',
       rectificationStartDateText: issue.rectificationStartDate || '未设置', dueDateText: issue.dueDate || '未设置',
       rectificationPeriodText: dateRangeText(issue.rectificationStartDate, issue.dueDate), createdAtText: dateTimeText(issue.createdAt),
-      updatedAtText: dateTimeText(issue.updatedAt), locationText: issue.location || '未填写',
+      updatedAtText: dateTimeText(issue.updatedAt), closedAtText: dateTimeText(issue.closedAt), locationText: issue.location || '未填写',
       attachments, timeline, canAssign: available.includes('ASSIGN'), canStart: available.includes('START'), canSubmit: available.includes('SUBMIT'),
+      canReview: available.includes('APPROVE') || available.includes('REJECT'),
       assignLabel: issue.assignee ? '重新分配' : '分配', hasActions: available.length > 0,
     })
   },
@@ -124,4 +127,8 @@ Page({
       }).finally(() => this.setData({ assignSubmitting: false }))
   },
   openRectification() { wx.navigateTo({ url: `/pages/rectification/submit/index?issueId=${this.data.issueId}` }) },
+  openReview() {
+    if (!this.data.issue || !this.data.issue.canReview) return
+    wx.navigateTo({ url: `/pages/acceptance/review/index?issueId=${this.data.issueId}` })
+  },
 })

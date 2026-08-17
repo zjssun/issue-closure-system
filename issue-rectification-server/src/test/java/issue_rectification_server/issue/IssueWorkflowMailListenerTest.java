@@ -87,6 +87,47 @@ class IssueWorkflowMailListenerTest {
     }
 
     @Test
+    void rejectionNotifiesOnlyCurrentAssignee() {
+        when(users.selectById(16L)).thenReturn(verifiedUser(16L, "rectifier@example.test"));
+
+        listener().send(acceptanceEvent(IssueWorkflowMailEvent.Type.REJECTED, 9L, 16L));
+
+        verify(notifications).sendBusinessNotification(eq("issue-action:501:rejected"), eq("ISSUE_REJECTED"),
+            eq(16L), eq("rectifier@example.test"), eq("ISSUE_REJECTED"), any(Runnable.class));
+        verify(members, never()).selectList(any());
+        verify(users, never()).selectById(9L);
+    }
+
+    @Test
+    void approvalDeduplicatesCreatorAndAssigneeByNormalizedEmail() {
+        when(users.selectById(9L)).thenReturn(verifiedUser(9L, "owner@example.test"));
+        when(users.selectById(16L)).thenReturn(verifiedUser(16L, "OWNER@example.test"));
+
+        listener().send(acceptanceEvent(IssueWorkflowMailEvent.Type.APPROVED, 9L, 16L));
+
+        verify(notifications).sendBusinessNotification(eq("issue-action:501:approved"), eq("ISSUE_APPROVED"),
+            eq(9L), eq("owner@example.test"), eq("ISSUE_APPROVED"), any(Runnable.class));
+        verify(notifications, times(1)).sendBusinessNotification(anyString(), eq("ISSUE_APPROVED"), any(), anyString(),
+            eq("ISSUE_APPROVED"), any(Runnable.class));
+    }
+
+    @Test
+    void approvalContinuesWhenOneRecipientNotificationFailsAndAllowsNullCreator() {
+        when(users.selectById(9L)).thenReturn(verifiedUser(9L, "creator@example.test"));
+        when(users.selectById(16L)).thenReturn(verifiedUser(16L, "rectifier@example.test"));
+        doThrow(new IllegalStateException("first recipient failed")).doNothing().when(notifications)
+            .sendBusinessNotification(anyString(), eq("ISSUE_APPROVED"), any(), anyString(),
+                eq("ISSUE_APPROVED"), any(Runnable.class));
+
+        assertThatCode(() -> listener().send(acceptanceEvent(IssueWorkflowMailEvent.Type.APPROVED, 9L, 16L)))
+            .doesNotThrowAnyException();
+        verify(notifications, times(2)).sendBusinessNotification(anyString(), eq("ISSUE_APPROVED"), any(), anyString(),
+            eq("ISSUE_APPROVED"), any(Runnable.class));
+
+        assertThatCode(() -> listener().send(acceptanceEvent(IssueWorkflowMailEvent.Type.APPROVED, null, 16L)))
+            .doesNotThrowAnyException();
+    }
+    @Test
     void notificationFailureDoesNotEscapeAfterCommitListener() {
         when(users.selectById(16L)).thenReturn(verifiedUser(16L, "rectifier@example.test"));
         doThrow(new IllegalStateException("notification database unavailable"))
@@ -109,6 +150,13 @@ class IssueWorkflowMailListenerTest {
             LocalDateTime.of(2026, 8, 17, 11, 30));
     }
 
+    private static IssueWorkflowMailEvent acceptanceEvent(IssueWorkflowMailEvent.Type type, Long creatorId,
+                                                           Long assigneeId) {
+        return new IssueWorkflowMailEvent(type, 501L, 88L, 41L, "房屋漏水排查",
+            "ISS-20260817-0001", "地下室墙面渗水", creatorId, assigneeId,
+            LocalDate.of(2026, 8, 18), LocalDate.of(2026, 8, 24), "项目负责人",
+            LocalDateTime.of(2026, 8, 17, 11, 30));
+    }
     private static ProjectMember managerMember(Long userId) {
         ProjectMember member = new ProjectMember();
         member.setProjectId(41L);

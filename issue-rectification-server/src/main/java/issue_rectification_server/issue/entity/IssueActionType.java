@@ -5,5 +5,7 @@ public enum IssueActionType {
     ASSIGN,
     REASSIGN,
     START,
-    SUBMIT
+    SUBMIT,
+    APPROVE,
+    REJECT
 }

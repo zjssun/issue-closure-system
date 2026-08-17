@@ -21,6 +21,7 @@ public record IssueDetailResponse(
     LocalDate rectificationStartDate,
     LocalDate dueDate,
     boolean overdue,
+    LocalDateTime closedAt,
     LocalDateTime createdAt,
     LocalDateTime updatedAt,
     Integer version,

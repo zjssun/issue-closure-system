@@ -18,6 +18,7 @@
         <view class="info-item"><text class="info-label">整改结束</text><text class="info-value {{issue.overdue ? 'danger-text' : ''}}">{{issue.dueDateText}}</text></view>
         <view class="info-item"><text class="info-label">建议责任人</text><text class="info-value">{{issue.suggestedAssigneeName}}</text></view>
         <view class="info-item"><text class="info-label">最后更新</text><text class="info-value">{{issue.updatedAtText}}</text></view>
+        <view class="info-item" wx:if="{{issue.closedAt}}"><text class="info-label">关闭时间</text><text class="info-value">{{issue.closedAtText}}</text></view>
       </view>
     </view>
     <view class="info-card">
@@ -68,7 +69,7 @@
     <view class="action-space" wx:if="{{issue.hasActions}}"></view>
   </view>
 </scroll-view>
-<view class="bottom-actions" wx:if="{{!loading && issue && issue.hasActions}}"><button class="secondary-action" wx:if="{{issue.canAssign}}" bindtap="openAssign">{{issue.assignLabel}}</button><button class="primary-action" wx:if="{{issue.canStart || issue.canSubmit}}" bindtap="openRectification">{{issue.canSubmit ? '处理整改' : '开始整改'}}</button></view>
+<view class="bottom-actions" wx:if="{{!loading && issue && issue.hasActions}}"><button class="secondary-action" wx:if="{{issue.canAssign}}" bindtap="openAssign">{{issue.assignLabel}}</button><button class="primary-action" wx:if="{{issue.canStart || issue.canSubmit}}" bindtap="openRectification">{{issue.canSubmit ? '处理整改' : '开始整改'}}</button><button class="primary-action review-action" wx:if="{{issue.canReview}}" bindtap="openReview">验收</button></view>
 <view class="state-page" wx:elif="{{loading}}">正在加载问题详情…</view>
 <view class="state-page error" wx:elif="{{failed}}"><text>问题详情加载失败</text><button class="retry-button" bindtap="retry">重试</button><text class="back-link" bindtap="goBack">返回</text></view>
 <view class="modal-mask" wx:if="{{assignVisible}}" bindtap="closeAssign">

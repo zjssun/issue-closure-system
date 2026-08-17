@@ -10,7 +10,9 @@
     "pages/issue/create/index",
     "pages/issue/detail/index",
     "pages/rectification/submit/index",
-    "pages/rectification/mine/index"
+    "pages/rectification/mine/index",
+    "pages/acceptance/pending/index",
+    "pages/acceptance/review/index"
   ],
   "window": {
     "navigationBarBackgroundColor": "#f6f8fc",

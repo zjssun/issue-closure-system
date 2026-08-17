@@ -1,0 +1,21 @@
+<scroll-view class="page-scroll" scroll-y="true" enhanced="true" show-scrollbar="false" wx:if="{{!loading && issue}}">
+  <view class="page">
+    <view class="top-bar"><view class="back" bindtap="goBack">‹ 返回</view><view class="title">问题验收</view><view class="placeholder"></view></view>
+    <view class="summary-card"><view class="issue-no">{{issue.issueNo}}</view><view class="issue-title">{{issue.title}}</view><view class="summary-row"><text>责任人</text><text>{{issue.assigneeName}}</text></view><view class="summary-row"><text>整改周期</text><text>{{issue.rectificationPeriodText}}</text></view></view>
+    <view class="result-card">
+      <view class="section-head"><view class="section-title">最新整改结果</view><text class="round" wx:if="{{latestSubmit}}">{{latestSubmit.roundText}}</text></view>
+      <view class="empty" wx:if="{{!latestSubmit}}">未找到整改提交记录，请返回详情确认时间线。</view>
+      <block wx:else>
+        <view class="submit-meta">{{latestSubmit.operatorName}} · {{latestSubmit.createdAtText}}</view>
+        <text class="description">{{latestSubmit.detail || '本次提交未填写整改说明'}}</text>
+        <view class="attachment-row" wx:for="{{latestSubmit.attachments}}" wx:key="id" bindtap="openAttachment" data-id="{{item.id}}" data-preview="{{item.previewable}}"><view class="file-main"><view class="file-name">{{item.originalName}}</view><view class="file-meta">{{item.sizeText}}</view></view><text class="file-action">{{downloadingId === item.id ? '打开中' : (item.previewable ? '预览' : '下载')}}</text></view>
+        <view class="empty compact" wx:if="{{!latestSubmit.attachments.length}}">本次提交没有附件</view>
+      </block>
+    </view>
+    <view class="form-card"><view class="section-title">验收结果</view><view class="result-options"><view class="result-option {{result === 'APPROVE' ? 'selected approve' : ''}}" data-result="APPROVE" bindtap="selectResult"><view class="result-dot"></view><view><view class="option-title">验收通过</view><view class="option-desc">关闭问题并完成整改闭环</view></view></view><view class="result-option {{result === 'REJECT' ? 'selected reject' : ''}}" data-result="REJECT" bindtap="selectResult"><view class="result-dot"></view><view><view class="option-title">退回整改</view><view class="option-desc">保留责任人和周期，继续整改</view></view></view></view><view class="field-label">验收意见 <text wx:if="{{result === 'REJECT'}}">*</text></view><textarea class="comment" value="{{comment}}" placeholder="{{result === 'REJECT' ? '请填写退回原因' : '可填写验收意见'}}" auto-height bindinput="onComment"></textarea></view>
+    <view class="submit-space"></view>
+  </view>
+</scroll-view>
+<view class="bottom-submit" wx:if="{{!loading && issue}}"><button class="primary-button {{result === 'REJECT' ? 'reject-button' : ''}}" loading="{{submitting}}" disabled="{{submitting || !latestSubmit}}" bindtap="submit">{{result === 'APPROVE' ? '确认验收通过' : '确认退回整改'}}</button></view>
+<view class="state" wx:elif="{{loading}}">正在加载验收信息…</view>
+<view class="state error" wx:elif="{{failed}}"><text>验收信息加载失败</text><button bindtap="retry">重试</button><text class="back-link" bindtap="goBack">返回</text></view>

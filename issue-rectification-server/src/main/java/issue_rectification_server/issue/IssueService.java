@@ -177,7 +177,7 @@ public class IssueService {
             issue.getIssueType(), issue.getLocation(), issue.getPriority(), issue.getStatus(),
             new ProjectSummaryResponse(project.getId(), project.getName(), project.getCode()),
             safeSummary(issue.getCreatedBy()), safeSummary(issue.getSuggestedAssigneeId()), safeSummary(issue.getAssigneeId()),
-            issue.getRectificationStartDate(), issue.getDueDate(), isOverdue(issue), issue.getCreatedAt(),
+            issue.getRectificationStartDate(), issue.getDueDate(), isOverdue(issue), issue.getClosedAt(), issue.getCreatedAt(),
             issue.getUpdatedAt(), issue.getVersion(),
             attachmentService.listBound(issueId), timelineForIssue(issueId), availableActions(issue, userId));
     }
@@ -189,13 +189,30 @@ public class IssueService {
     }
 
     public List<ActionRecordResponse> timelineForIssue(Long issueId) {
-        return actions.selectList(new LambdaQueryWrapper<IssueActionRecord>()
-                .eq(IssueActionRecord::getIssueId, issueId)
-                .orderByAsc(IssueActionRecord::getCreatedAt).orderByAsc(IssueActionRecord::getId))
-            .stream().map(this::actionResponse).toList();
+        List<IssueActionRecord> records = actions.selectList(new LambdaQueryWrapper<IssueActionRecord>()
+            .eq(IssueActionRecord::getIssueId, issueId)
+            .orderByAsc(IssueActionRecord::getCreatedAt).orderByAsc(IssueActionRecord::getId));
+        List<ActionRecordResponse> result = new ArrayList<>();
+        int roundNo = 0;
+        for (IssueActionRecord action : records) {
+            if (action.getActionType() == IssueActionType.SUBMIT) roundNo++;
+            Integer actionRound = switch (action.getActionType()) {
+                case SUBMIT, REJECT, APPROVE -> roundNo == 0 ? null : roundNo;
+                default -> null;
+            };
+            result.add(actionResponse(action, actionRound));
+        }
+        return List.copyOf(result);
     }
 
     public ActionRecordResponse actionResponse(IssueActionRecord action) {
+        return timelineForIssue(action.getIssueId()).stream()
+            .filter(item -> Objects.equals(item.id(), action.getId()))
+            .findFirst()
+            .orElseGet(() -> actionResponse(action, null));
+    }
+
+    private ActionRecordResponse actionResponse(IssueActionRecord action, Integer roundNo) {
         List<Long> attachmentIds = actionAttachments.selectList(new LambdaQueryWrapper<IssueActionAttachment>()
                 .eq(IssueActionAttachment::getActionRecordId, action.getId())
                 .orderByAsc(IssueActionAttachment::getId))
@@ -203,15 +220,20 @@ public class IssueService {
         return new ActionRecordResponse(action.getId(), action.getActionType(), safeSummary(action.getOperatorId()),
             action.getFromStatus(), action.getToStatus(), action.getDetail(), safeSummary(action.getOldAssigneeId()),
             safeSummary(action.getNewAssigneeId()), action.getOldRectificationStartDate(),
-            action.getNewRectificationStartDate(), action.getOldDueDate(), action.getNewDueDate(),
+            action.getNewRectificationStartDate(), action.getOldDueDate(), action.getNewDueDate(), roundNo,
             attachmentService.listByIds(attachmentIds), action.getCreatedAt());
     }
 
     public List<String> availableActions(IssueRecord issue, Long userId) {
+        if (issue.getStatus() == IssueStatus.CLOSED) return List.of();
         LinkedHashSet<String> result = new LinkedHashSet<>();
         ProjectRole role = access.currentRole(issue.getProjectId(), userId);
         if (role == ProjectRole.MANAGER && EnumSet.of(IssueStatus.PENDING_ASSIGNMENT,
             IssueStatus.PENDING_RECTIFICATION, IssueStatus.RECTIFYING).contains(issue.getStatus())) result.add("ASSIGN");
+        if (role == ProjectRole.MANAGER && issue.getStatus() == IssueStatus.PENDING_ACCEPTANCE) {
+            result.add("APPROVE");
+            result.add("REJECT");
+        }
         if (role == ProjectRole.RECTIFIER && userId.equals(issue.getAssigneeId())) {
             if (issue.getStatus() == IssueStatus.PENDING_RECTIFICATION) result.add("START");
             if (issue.getStatus() == IssueStatus.PENDING_RECTIFICATION || issue.getStatus() == IssueStatus.RECTIFYING) result.add("SUBMIT");

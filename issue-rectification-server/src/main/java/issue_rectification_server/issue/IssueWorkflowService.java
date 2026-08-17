@@ -222,7 +222,7 @@ public class IssueWorkflowService {
 
     private IssueActionResponse resultFromAction(IssueActionRecord action) {
         return new IssueActionResponse(action.getIssueId(), action.getToStatus(), userSummary(users.selectById(action.getResultAssigneeId())),
-            action.getResultRectificationStartDate(), action.getResultDueDate(), action.getResultVersion(), action.getCreatedAt(),
+            action.getResultRectificationStartDate(), action.getResultDueDate(), action.getResultClosedAt(), action.getResultVersion(), action.getCreatedAt(),
             issueService.actionResponse(action));
     }
 
@@ -291,4 +291,3 @@ public class IssueWorkflowService {
         return visible + "***@" + parts[1];
     }
 }
-
