@@ -5,7 +5,10 @@
     "pages/workbench/index",
     "pages/settings/index",
     "pages/project/list/index",
-    "pages/project/detail/index"
+    "pages/project/detail/index",
+    "pages/issue/list/index",
+    "pages/issue/create/index",
+    "pages/issue/detail/index"
   ],
   "window": {
     "navigationBarBackgroundColor": "#f6f8fc",

@@ -1,0 +1,46 @@
+<scroll-view class="detail-scroll" scroll-y="true" enhanced="true" show-scrollbar="false" wx:if="{{!loading && issue}}">
+  <view class="detail-page">
+    <view class="top-bar"><view class="back-button" bindtap="goBack"><text class="back-chevron">‹</text><text>返回</text></view><view class="top-title">问题详情</view><view class="top-placeholder"></view></view>
+    <view class="hero-card">
+      <view class="hero-head"><text class="issue-no">{{issue.issueNo}}</text><view class="status-pill status-{{issue.status}}">{{issue.statusLabel}}</view></view>
+      <view class="issue-title">{{issue.title}}</view>
+      <view class="tag-row"><text class="tag priority-{{issue.priority}}">{{issue.priorityLabel}}</text><text class="tag type-tag">{{issue.typeLabel}}</text><text class="tag overdue-tag" wx:if="{{issue.overdue}}">已超期</text></view>
+    </view>
+
+    <view class="info-card responsibility-card">
+      <view class="section-title">当前责任</view>
+      <view class="info-grid"><view class="info-item"><text class="info-label">正式责任人</text><text class="info-value">{{issue.assigneeName}}</text></view><view class="info-item"><text class="info-label">整改期限</text><text class="info-value {{issue.overdue ? 'danger-text' : ''}}">{{issue.dueDateText}}</text></view><view class="info-item wide"><text class="info-label">建议责任人</text><text class="info-value">{{issue.suggestedAssigneeName}}</text></view></view>
+    </view>
+
+    <view class="info-card">
+      <view class="section-title">问题信息</view>
+      <view class="info-row link-row" bindtap="openProject"><text class="info-label">所属项目</text><text class="info-value link-value">{{issue.project.name}} · {{issue.project.code}} ›</text></view>
+      <view class="info-row"><text class="info-label">问题类型</text><text class="info-value">{{issue.typeLabel}}</text></view>
+      <view class="info-row"><text class="info-label">问题位置</text><text class="info-value">{{issue.locationText}}</text></view>
+      <view class="info-row"><text class="info-label">创建人</text><text class="info-value">{{issue.creatorName}}</text></view>
+      <view class="info-row"><text class="info-label">创建时间</text><text class="info-value">{{issue.createdAtText}}</text></view>
+    </view>
+
+    <view class="info-card"><view class="section-title">问题描述</view><text class="description" user-select="true">{{issue.description}}</text></view>
+
+    <view class="info-card">
+      <view class="section-head"><view class="section-title">附件</view><text class="count-text">{{issue.attachments.length}} 个</text></view>
+      <view class="empty-inline" wx:if="{{!issue.attachments.length}}">未上传附件</view>
+      <view class="attachment-row" wx:for="{{issue.attachments}}" wx:key="id" data-id="{{item.id}}" bindtap="openAttachment">
+        <view class="file-icon">{{item.previewable ? '图' : '件'}}</view><view class="file-main"><view class="file-name">{{item.originalName}}</view><view class="file-meta">{{item.sizeText}} · {{item.previewable ? '点击预览' : '点击下载并打开'}}</view></view><text class="file-action">{{downloadingId === item.id ? '处理中…' : '打开'}}</text>
+      </view>
+    </view>
+
+    <view class="info-card">
+      <view class="section-head"><view class="section-title">处理时间线</view><text class="count-text">{{issue.timeline.length}} 条</text></view>
+      <view class="empty-inline" wx:if="{{!issue.timeline.length}}">暂无操作记录</view>
+      <view class="timeline" wx:else>
+        <view class="timeline-item" wx:for="{{issue.timeline}}" wx:key="id"><view class="timeline-rail"><view class="timeline-dot"></view><view class="timeline-line"></view></view><view class="timeline-content"><view class="timeline-head"><text class="timeline-action">{{item.actionLabel}}</text><text class="timeline-time">{{item.createdAtText}}</text></view><view class="timeline-operator">{{item.operatorName}}</view><view class="timeline-status" wx:if="{{item.statusChangeText}}">{{item.statusChangeText}}</view><view class="timeline-detail" wx:if="{{item.detail}}">{{item.detail}}</view></view></view>
+      </view>
+    </view>
+
+    <view class="future-card" bindtap="showUnavailable"><view><view class="future-title">后续处理</view><view class="future-text">分配、整改、验收和关闭将在第 7、8 章接入</view></view><text class="future-arrow">›</text></view>
+  </view>
+</scroll-view>
+<view class="state-page" wx:elif="{{loading}}">正在加载问题详情…</view>
+<view class="state-page error" wx:elif="{{failed}}"><view>问题不存在或你没有访问权限</view><button class="secondary-button retry-button" bindtap="retry">重新加载</button><view class="back-link" bindtap="goBack">返回问题列表</view></view>

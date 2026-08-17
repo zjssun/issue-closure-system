@@ -7,6 +7,10 @@ spring:
     name: issue-rectification-server
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 205MB
 
 server:
   port: 8080
@@ -41,3 +45,7 @@ app:
     rate-limit-window: 1h
   session:
     ttl: 7d
+  attachment:
+    max-file-size: 200MB
+    max-files-per-issue: 6
+    temp-ttl: 24h

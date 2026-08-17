@@ -80,6 +80,7 @@ Page({
   },
   showUnavailable() { wx.showToast({ title: '功能尚未开放', icon: 'none' }) },
   goProjects() { wx.navigateTo({ url: '/pages/project/list/index' }) },
+  goIssues() { wx.navigateTo({ url: '/pages/issue/list/index' }) },
   goSettings() { wx.navigateTo({ url: '/pages/settings/index' }) },
 
   logout() {

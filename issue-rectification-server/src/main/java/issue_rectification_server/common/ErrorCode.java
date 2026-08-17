@@ -26,4 +26,15 @@ public final class ErrorCode {
     public static final String INVALID_PROJECT_ROLE = "INVALID_PROJECT_ROLE";
     public static final String LAST_PROJECT_MANAGER_REQUIRED = "LAST_PROJECT_MANAGER_REQUIRED";
     public static final String MEMBER_HAS_OPEN_ISSUES = "MEMBER_HAS_OPEN_ISSUES";
+    public static final String ISSUE_NOT_FOUND = "ISSUE_NOT_FOUND";
+    public static final String PROJECT_INACTIVE = "PROJECT_INACTIVE";
+    public static final String INVALID_DUE_DATE = "INVALID_DUE_DATE";
+    public static final String ISSUE_NUMBER_GENERATION_FAILED = "ISSUE_NUMBER_GENERATION_FAILED";
+    public static final String ATTACHMENT_NOT_FOUND = "ATTACHMENT_NOT_FOUND";
+    public static final String ATTACHMENT_TOO_LARGE = "ATTACHMENT_TOO_LARGE";
+    public static final String TOO_MANY_ATTACHMENTS = "TOO_MANY_ATTACHMENTS";
+    public static final String ATTACHMENT_NOT_AVAILABLE = "ATTACHMENT_NOT_AVAILABLE";
+    public static final String ATTACHMENT_FORBIDDEN = "ATTACHMENT_FORBIDDEN";
+    public static final String ATTACHMENT_STORAGE_FAILED = "ATTACHMENT_STORAGE_FAILED";
+    public static final String PROJECT_HAS_ISSUES = "PROJECT_HAS_ISSUES";
 }

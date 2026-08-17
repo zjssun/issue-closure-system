@@ -116,6 +116,9 @@ public class ProjectService {
     public void deleteProject(Long projectId, Long userId) {
         Project project = lockProject(projectId);
         access.requireManager(projectId, userId);
+        if (openIssueAssignments.hasAnyIssues(projectId)) {
+            throw new BusinessException(ErrorCode.PROJECT_HAS_ISSUES, "项目已存在问题，不能删除", HttpStatus.CONFLICT);
+        }
         projects.deleteById(project.getId());
     }
 

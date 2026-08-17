@@ -477,3 +477,4 @@ button.add-button {
   color: #475569;
   font-size: 28rpx;
 }
+.shortcut-disabled { opacity: .45; }

@@ -73,6 +73,7 @@ Page({
       statusLabel: STATUS_LABELS[project.status] || project.status,
       roleLabel: ROLE_LABELS[project.currentUserRole] || '项目成员',
       managerText: project.managerNames && project.managerNames.length ? project.managerNames.join('、') : '—',
+      canCreateIssue: project.status === 'ACTIVE' && (project.currentUserRole === 'MEMBER' || project.currentUserRole === 'MANAGER'),
     })
   },
 
@@ -88,6 +89,18 @@ Page({
 
   showUnavailable() {
     wx.showToast({ title: '功能尚未开放', icon: 'none' })
+  },
+
+  goProjectIssues() {
+    wx.navigateTo({ url: `/pages/issue/list/index?projectId=${this.data.projectId}` })
+  },
+
+  createProjectIssue() {
+    if (!this.data.project || !this.data.project.canCreateIssue) {
+      wx.showToast({ title: '当前项目状态或角色不能登记问题', icon: 'none' })
+      return
+    }
+    wx.navigateTo({ url: `/pages/issue/create/index?projectId=${this.data.projectId}` })
   },
 
   onCandidateInput(event) {

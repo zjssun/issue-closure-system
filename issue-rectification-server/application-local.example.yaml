@@ -28,3 +28,5 @@ app:
     code-hmac-secret: replace_with_a_random_private_secret
   session:
     hmac-secret: replace_with_another_random_private_secret
+  attachment:
+    storage-root: D:/replace-with-private-upload-directory

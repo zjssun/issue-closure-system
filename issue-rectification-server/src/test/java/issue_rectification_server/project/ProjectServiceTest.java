@@ -344,6 +344,19 @@ class ProjectServiceTest {
         verify(access, org.mockito.Mockito.times(2)).requireManager(41L, 7L);
     }
 
+    @Test
+    void projectContainingAnyIssueCannotBeDeleted() {
+        ProjectService service = service();
+        when(projects.lockById(41L)).thenReturn(project(41L, "项目", "P-041"));
+        when(openIssueAssignments.hasAnyIssues(41L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.deleteProject(41L, 7L))
+            .isInstanceOf(BusinessException.class)
+            .extracting(exception -> ((BusinessException) exception).code())
+            .isEqualTo(ErrorCode.PROJECT_HAS_ISSUES);
+
+        verify(projects, never()).deleteById(org.mockito.ArgumentMatchers.<java.io.Serializable>any());
+    }
     private ProjectService service() {
         return new ProjectService(projects, members, users, access, openIssueAssignments, events);
     }

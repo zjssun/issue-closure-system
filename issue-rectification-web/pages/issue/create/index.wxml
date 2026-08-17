@@ -1,0 +1,37 @@
+<scroll-view class="create-scroll" scroll-y="true" enhanced="true" show-scrollbar="false">
+  <view class="create-page">
+    <view class="top-bar"><view class="back-button" bindtap="goBack"><text class="back-chevron">‹</text><text>返回</text></view><view class="top-title">登记问题</view><view class="top-placeholder"></view></view>
+    <view class="state-card" wx:if="{{loading}}">正在加载登记信息…</view>
+    <view class="state-card error" wx:elif="{{failed}}"><view>登记页面加载失败</view><button class="secondary-button retry-button" bindtap="retry">重新加载</button></view>
+    <view class="state-card" wx:elif="{{!projectOptions.length}}"><view class="empty-title">当前没有可登记问题的项目</view><view class="empty-text">只有进行中项目的项目成员或项目负责人可以登记问题。</view></view>
+    <block wx:else>
+      <view class="form-card">
+        <view class="section-title">基本信息</view>
+        <view class="field"><text class="field-label required">所属项目</text><picker mode="selector" range="{{projectOptions}}" range-key="label" value="{{projectIndex}}" bindchange="onProjectChange"><view class="picker-value">{{projectOptions[projectIndex].label}}<text>⌄</text></view></picker><text class="field-error" wx:if="{{errors.projectId}}">{{errors.projectId}}</text></view>
+        <view class="field"><view class="label-row"><text class="field-label required">问题标题</text><text class="counter {{form.title.length > 100 ? 'counter-error' : ''}}">{{form.title.length}}/100</text></view><input class="field-input" value="{{form.title}}" maxlength="120" placeholder="简要说明发现的问题" data-field="title" bindinput="onInput" /><text class="field-error" wx:if="{{errors.title}}">{{errors.title}}</text></view>
+        <view class="field"><view class="label-row"><text class="field-label required">问题描述</text><text class="counter {{form.description.length > 2000 ? 'counter-error' : ''}}">{{form.description.length}}/2000</text></view><textarea class="field-textarea" value="{{form.description}}" maxlength="2100" placeholder="描述问题现象、影响和需要关注的情况" data-field="description" bindinput="onInput" /><text class="field-error" wx:if="{{errors.description}}">{{errors.description}}</text></view>
+        <view class="field-grid">
+          <view class="field compact"><text class="field-label required">问题类型</text><picker mode="selector" range="{{typeOptions}}" range-key="label" value="{{typeIndex}}" bindchange="onTypeChange"><view class="picker-value">{{typeOptions[typeIndex].label}}<text>⌄</text></view></picker></view>
+          <view class="field compact"><text class="field-label required">紧急程度</text><picker mode="selector" range="{{priorityOptions}}" range-key="label" value="{{priorityIndex}}" bindchange="onPriorityChange"><view class="picker-value">{{priorityOptions[priorityIndex].label}}<text>⌄</text></view></picker></view>
+        </view>
+        <view class="field"><view class="label-row"><text class="field-label">问题位置</text><text class="counter {{form.location.length > 100 ? 'counter-error' : ''}}">{{form.location.length}}/100</text></view><input class="field-input" value="{{form.location}}" maxlength="120" placeholder="如：地下室 A 区" data-field="location" bindinput="onInput" /><text class="field-error" wx:if="{{errors.location}}">{{errors.location}}</text></view>
+      </view>
+
+      <view class="form-card">
+        <view class="section-title">处理要求</view>
+        <view class="field"><text class="field-label">建议责任人</text><picker mode="selector" disabled="{{projectMembersLoading}}" range="{{rectifierOptions}}" range-key="label" value="{{rectifierIndex}}" bindchange="onRectifierChange"><view class="picker-value {{projectMembersLoading ? 'disabled' : ''}}">{{projectMembersLoading ? '正在加载整改成员…' : rectifierOptions[rectifierIndex].label}}<text>⌄</text></view></picker><text class="field-tip">仅作为项目负责人分配时的参考，提交后仍是“待分配”。</text></view>
+        <view class="field"><text class="field-label">整改期限</text><picker mode="date" start="{{today}}" value="{{form.dueDate}}" bindchange="onDueDateChange"><view class="picker-value"><text>{{form.dueDate || '请选择日期（可选）'}}</text><text>⌄</text></view></picker><view class="clear-link" wx:if="{{form.dueDate}}" bindtap="clearDueDate">清除期限</view><text class="field-error" wx:if="{{errors.dueDate}}">{{errors.dueDate}}</text></view>
+      </view>
+
+      <view class="form-card">
+        <view class="attachment-head"><view><view class="section-title">现场资料</view><view class="attachment-tip">最多 6 个，单个文件不超过 200 MB</view></view><button class="choose-button" bindtap="chooseAttachments" disabled="{{attachments.length >= 6}}">选择文件</button></view>
+        <view class="attachment-empty" wx:if="{{!attachments.length}}">暂未选择附件</view>
+        <view class="attachment-row" wx:for="{{attachments}}" wx:key="localId">
+          <view class="file-main"><view class="file-name">{{item.name}}</view><view class="file-meta">{{item.sizeText}} · <text class="upload-success" wx:if="{{item.status === 'success'}}">上传成功</text><text wx:elif="{{item.status === 'uploading'}}">上传中 {{item.progress}}%</text><text class="upload-error" wx:elif="{{item.status === 'failed'}}">{{item.message || '上传失败'}}</text><text wx:elif="{{item.status === 'cancelled'}}">已取消</text><text wx:else>等待上传</text></view><view class="progress-track" wx:if="{{item.status === 'uploading'}}"><view class="progress-value" style="width: {{item.progress}}%;"></view></view></view>
+          <view class="file-actions"><text wx:if="{{item.status === 'uploading'}}" data-local-id="{{item.localId}}" bindtap="cancelAttachment">取消</text><text wx:elif="{{item.status === 'failed' || item.status === 'cancelled'}}" data-local-id="{{item.localId}}" bindtap="retryAttachment">重试</text><text class="danger-link" data-local-id="{{item.localId}}" bindtap="removeAttachment">删除</text></view>
+        </view>
+      </view>
+      <button class="primary-button submit-button" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">{{submitting ? '正在提交…' : '登记问题'}}</button>
+    </block>
+  </view>
+</scroll-view>

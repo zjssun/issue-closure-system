@@ -1,0 +1,54 @@
+<scroll-view class="issue-list-scroll" scroll-y="true" enhanced="true" show-scrollbar="false" refresher-enabled="true" refresher-triggered="{{refreshing}}" bindrefresherrefresh="onRefresh" bindscrolltolower="onReachBottom" lower-threshold="160">
+  <view class="issue-list-page">
+    <view class="top-bar">
+      <view class="back-button" bindtap="goBack"><text class="back-chevron">‹</text><text>返回</text></view>
+      <view class="top-title">问题</view>
+      <view class="top-placeholder"></view>
+    </view>
+
+    <view class="search-card">
+      <view class="search-row">
+        <input class="search-input" value="{{filters.keyword}}" placeholder="搜索问题编号或标题" confirm-type="search" bindinput="onKeywordInput" bindconfirm="search" />
+        <button class="search-button" bindtap="search">搜索</button>
+      </view>
+      <view class="filter-summary" bindtap="toggleFilters">
+        <text>组合筛选</text><text class="filter-arrow">{{filterExpanded ? '收起' : '展开'}} {{filterExpanded ? '⌃' : '⌄'}}</text>
+      </view>
+      <view class="filter-panel" wx:if="{{filterExpanded}}">
+        <view class="filter-grid">
+          <picker class="filter-picker" mode="selector" range="{{projectOptions}}" range-key="label" value="{{filters.projectIndex}}" data-field="projectIndex" bindchange="onPickerChange"><view class="filter-value">{{projectOptions[filters.projectIndex].label}}</view></picker>
+          <picker class="filter-picker" mode="selector" range="{{typeOptions}}" range-key="label" value="{{filters.typeIndex}}" data-field="typeIndex" bindchange="onPickerChange"><view class="filter-value">{{typeOptions[filters.typeIndex].label}}</view></picker>
+          <picker class="filter-picker" mode="selector" range="{{priorityOptions}}" range-key="label" value="{{filters.priorityIndex}}" data-field="priorityIndex" bindchange="onPickerChange"><view class="filter-value">{{priorityOptions[filters.priorityIndex].label}}</view></picker>
+          <picker class="filter-picker" mode="selector" range="{{statusOptions}}" range-key="label" value="{{filters.statusIndex}}" data-field="statusIndex" bindchange="onPickerChange"><view class="filter-value">{{statusOptions[filters.statusIndex].label}}</view></picker>
+          <picker class="filter-picker" mode="selector" range="{{overdueOptions}}" range-key="label" value="{{filters.overdueIndex}}" data-field="overdueIndex" bindchange="onPickerChange"><view class="filter-value">超期：{{overdueOptions[filters.overdueIndex].label}}</view></picker>
+          <input class="filter-input" type="number" value="{{filters.assigneeId}}" placeholder="正式责任人 ID" bindinput="onAssigneeInput" confirm-type="search" bindconfirm="search" />
+        </view>
+        <view class="date-row">
+          <picker class="date-picker" mode="date" value="{{filters.createdFrom}}" data-field="createdFrom" bindchange="onDateChange"><view class="date-value">{{filters.createdFrom || '创建日期起'}}</view></picker>
+          <text class="date-separator">至</text>
+          <picker class="date-picker" mode="date" value="{{filters.createdTo}}" data-field="createdTo" bindchange="onDateChange"><view class="date-value">{{filters.createdTo || '创建日期止'}}</view></picker>
+        </view>
+        <view class="date-clear-row" wx:if="{{filters.createdFrom || filters.createdTo}}"><text wx:if="{{filters.createdFrom}}" data-field="createdFrom" bindtap="clearDate">清除起始日期</text><text wx:if="{{filters.createdTo}}" data-field="createdTo" bindtap="clearDate">清除结束日期</text></view>
+        <button class="reset-button" bindtap="resetFilters">重置全部筛选</button>
+      </view>
+    </view>
+
+    <view class="result-head" wx:if="{{!loading && !failed}}"><text>问题台账</text><text class="result-total">共 {{total}} 条</text></view>
+    <view class="state-card" wx:if="{{loading}}">正在加载问题…</view>
+    <view class="state-card error" wx:elif="{{failed}}"><view>问题列表加载失败</view><button class="secondary-button retry-button" bindtap="retry">重新加载</button></view>
+    <view class="state-card" wx:elif="{{!items.length}}"><view class="empty-symbol">!</view><view class="empty-title">暂无符合条件的问题</view><view class="empty-text">可以调整筛选条件，或登记一个新问题。</view></view>
+
+    <view class="issue-card" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" bindtap="openIssue" hover-class="issue-card-hover" hover-stay-time="80">
+      <view class="issue-card-head"><text class="issue-no">{{item.issueNo}}</text><view class="status-pill status-{{item.status}}">{{item.statusLabel}}</view></view>
+      <view class="issue-title">{{item.title}}</view>
+      <view class="tag-row"><text class="tag priority-{{item.priority}}">{{item.priorityLabel}}</text><text class="tag type-tag">{{item.typeLabel}}</text><text class="tag overdue-tag" wx:if="{{item.overdue}}">已超期</text></view>
+      <view class="issue-project">{{item.projectName}} · {{item.projectCode}}</view>
+      <view class="issue-meta"><view><text class="meta-label">责任人</text><text class="meta-value">{{item.assigneeText}}</text></view><view><text class="meta-label">整改期限</text><text class="meta-value {{item.overdue ? 'danger-text' : ''}}">{{item.dueDateText}}</text></view></view>
+      <view class="issue-footer"><text>创建于 {{item.createdAtText}}</text><text class="open-text">查看详情 ›</text></view>
+    </view>
+    <view class="load-more" wx:if="{{loadingMore}}">正在加载更多…</view>
+    <view class="load-more" wx:elif="{{items.length && !hasMore}}">没有更多问题了</view>
+  </view>
+</scroll-view>
+<button class="primary-button create-button" wx:if="{{canCreate && !loading}}" bindtap="createIssue">＋ 新建问题</button>
+<view class="bottom-nav"><view class="nav-item" bindtap="goWorkbench"><text class="nav-icon">⌂</text><text>工作台</text></view><view class="nav-item active"><text class="nav-icon">▤</text><text>问题</text></view><view class="nav-item" bindtap="showUnavailable"><text class="nav-icon">✓</text><text>待办</text></view></view>
