@@ -22,7 +22,7 @@
   <view class="shortcut-grid">
     <view class="shortcut-card" bindtap="goProjectIssues"><text class="shortcut-icon">▤</text><text>项目问题</text></view>
     <view class="shortcut-card {{project.canCreateIssue ? '' : 'shortcut-disabled'}}" bindtap="createProjectIssue"><text class="shortcut-icon">＋</text><text>登记问题</text></view>
-    <view class="shortcut-card" bindtap="showUnavailable"><text class="shortcut-icon">◔</text><text>项目统计</text></view>
+    <view class="shortcut-card" wx:if="{{project.currentUserRole === 'MANAGER'}}" bindtap="goDashboard"><text class="shortcut-icon">◔</text><text>项目统计</text></view>
   </view>
   <view class="section-head">
     <view class="section-title member-title">项目成员</view><text class="member-count">{{members.length}} 人</text>

@@ -9,6 +9,7 @@ import issue_rectification_server.project.*;
 import issue_rectification_server.project.entity.*;
 import issue_rectification_server.user.UserMapper;
 import issue_rectification_server.user.entity.User;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,7 @@ public class IssueWorkflowService {
     private final AttachmentService attachmentService;
     private final IssueService issueService;
     private final ApplicationEventPublisher events;
+    private BusinessTime businessTime = new BusinessTime(ZoneId.of("Asia/Shanghai"), null);
 
     public IssueWorkflowService(IssueRecordMapper issues, IssueActionRecordMapper actions,
                                 IssueActionAttachmentMapper actionAttachments, ProjectMapper projects,
@@ -86,7 +88,7 @@ public class IssueWorkflowService {
         }
         requireRectifier(issue.getProjectId(), request.assigneeId());
 
-        LocalDateTime now = LocalDateTime.now(BUSINESS_ZONE);
+        LocalDateTime now = businessTime.now();
         IssueActionType type = issue.getAssigneeId() == null ? IssueActionType.ASSIGN : IssueActionType.REASSIGN;
         int affected = issues.assign(issueId, request.version(), issue.getAssigneeId(), request.assigneeId(),
             request.rectificationStartDate(), request.dueDate(), operatorId, now);
@@ -123,7 +125,7 @@ public class IssueWorkflowService {
         requireCurrentAssignee(issue, operatorId);
         if (issue.getStatus() != IssueStatus.PENDING_RECTIFICATION) actionNotAllowed();
 
-        LocalDateTime now = LocalDateTime.now(BUSINESS_ZONE);
+        LocalDateTime now = businessTime.now();
         int affected = issues.start(issueId, request.version(), operatorId, operatorId, now);
         if (affected != 1) return failedOrRepeated(operatorId, clientActionId, issueId, request.version(), IssueActionType.START);
         IssueActionRecord action = baseAction(issue, operatorId, clientActionId, IssueActionType.START, IssueStatus.RECTIFYING, now);
@@ -151,7 +153,7 @@ public class IssueWorkflowService {
         }
         List<IssueAttachment> attachmentList = attachmentService.validateRectificationForBinding(operatorId, issue, request.attachmentIds());
 
-        LocalDateTime now = LocalDateTime.now(BUSINESS_ZONE);
+        LocalDateTime now = businessTime.now();
         int affected = issues.submit(issueId, request.version(), operatorId, operatorId, now);
         if (affected != 1) return failedOrRepeated(operatorId, clientActionId, issueId, request.version(), IssueActionType.SUBMIT);
         IssueActionRecord action = baseAction(issue, operatorId, clientActionId, IssueActionType.SUBMIT, IssueStatus.PENDING_ACCEPTANCE, now);
@@ -277,8 +279,8 @@ public class IssueWorkflowService {
 
     private static void actionNotAllowed() { throw new BusinessException(ErrorCode.ISSUE_ACTION_NOT_ALLOWED, "当前状态不能执行此操作", HttpStatus.CONFLICT); }
     private static void versionConflict() { throw new BusinessException(ErrorCode.ISSUE_VERSION_CONFLICT, "问题已被其他人更新，请重新加载", HttpStatus.CONFLICT); }
-    private static LocalDate today() { return LocalDate.now(BUSINESS_ZONE); }
-    private static boolean isOverdue(IssueRecord issue) { return issue.getDueDate() != null && issue.getDueDate().isBefore(today()) && issue.getStatus() != IssueStatus.CLOSED; }
+    private LocalDate today() { return businessTime.today(); }
+    private boolean isOverdue(IssueRecord issue) { return issue.getDueDate() != null && issue.getDueDate().isBefore(today()) && issue.getStatus() != IssueStatus.CLOSED; }
     private static String normalize(String value) { return value.toLowerCase(Locale.ROOT); }
     private static String trimToNull(String value) { if (value == null) return null; String result = value.trim(); return result.isEmpty() ? null : result; }
     private static String displayName(User user) { return user == null ? "系统用户" : (user.getDisplayName() == null || user.getDisplayName().isBlank() ? user.getUsername() : user.getDisplayName()); }

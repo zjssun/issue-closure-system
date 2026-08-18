@@ -2,6 +2,7 @@ package issue_rectification_server.issue;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import issue_rectification_server.common.BusinessException;
+import issue_rectification_server.common.BusinessTime;
 import issue_rectification_server.common.ErrorCode;
 import issue_rectification_server.issue.dto.*;
 import issue_rectification_server.issue.entity.IssueActionRecord;
@@ -18,6 +19,7 @@ import issue_rectification_server.project.entity.ProjectMember;
 import issue_rectification_server.project.entity.ProjectRole;
 import issue_rectification_server.user.UserMapper;
 import issue_rectification_server.user.entity.User;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -45,6 +47,7 @@ public class AcceptanceService {
     private final ProjectAccessService access;
     private final IssueService issueService;
     private final ApplicationEventPublisher events;
+    private BusinessTime businessTime = new BusinessTime(java.time.ZoneId.of("Asia/Shanghai"), null);
 
     public AcceptanceService(IssueRecordMapper issues, IssueActionRecordMapper actions,
                              ProjectMapper projects, ProjectMemberMapper members, UserMapper users,
@@ -105,7 +108,7 @@ public class AcceptanceService {
         if (repeated != null) return resultFromAction(repeated);
         requirePendingAcceptance(issue);
 
-        LocalDateTime now = LocalDateTime.now(BUSINESS_ZONE);
+        LocalDateTime now = businessTime.now();
         int affected = issues.approve(issueId, request.version(), operatorId, now, now);
         if (affected != 1) return failedOrRepeated(operatorId, clientActionId, issueId, request.version(), IssueActionType.APPROVE);
 
@@ -138,7 +141,7 @@ public class AcceptanceService {
             throw new BusinessException(ErrorCode.ACCEPTANCE_COMMENT_REQUIRED, "请输入退回原因", HttpStatus.BAD_REQUEST);
         }
 
-        LocalDateTime now = LocalDateTime.now(BUSINESS_ZONE);
+        LocalDateTime now = businessTime.now();
         int affected = issues.reject(issueId, request.version(), operatorId, now);
         if (affected != 1) return failedOrRepeated(operatorId, clientActionId, issueId, request.version(), IssueActionType.REJECT);
 

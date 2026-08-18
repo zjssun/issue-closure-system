@@ -95,6 +95,11 @@ Page({
     wx.navigateTo({ url: `/pages/issue/list/index?projectId=${this.data.projectId}` })
   },
 
+  goDashboard() {
+    if (!this.data.project || this.data.project.currentUserRole !== 'MANAGER') return
+    wx.navigateTo({ url: `/pages/dashboard/index?projectId=${this.data.projectId}` })
+  },
+
   createProjectIssue() {
     if (!this.data.project || !this.data.project.canCreateIssue) {
       wx.showToast({ title: '当前项目状态或角色不能登记问题', icon: 'none' })

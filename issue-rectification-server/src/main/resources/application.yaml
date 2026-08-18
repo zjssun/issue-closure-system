@@ -33,6 +33,10 @@ management:
         include: health,info
 
 app:
+  business-zone: Asia/Shanghai
+  export:
+    max-rows: 10000
+    row-window-size: 100
   registration:
     enabled: true
     email-code-length: 6

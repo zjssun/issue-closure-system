@@ -9,6 +9,7 @@ import issue_rectification_server.project.*;
 import issue_rectification_server.project.entity.*;
 import issue_rectification_server.user.UserMapper;
 import issue_rectification_server.user.entity.User;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,8 +20,6 @@ import java.util.*;
 
 @Service
 public class IssueService {
-    private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Shanghai");
-
     private final IssueRecordMapper issues;
     private final IssueActionRecordMapper actions;
     private final IssueActionAttachmentMapper actionAttachments;
@@ -31,6 +30,8 @@ public class IssueService {
     private final AttachmentService attachmentService;
     private final IssueNumberService numbers;
     private final ApplicationEventPublisher events;
+    private BusinessTime businessTime = new BusinessTime(ZoneId.of("Asia/Shanghai"), null);
+    private IssueQuerySupport querySupport = new IssueQuerySupport(businessTime);
 
     public IssueService(IssueRecordMapper issues, IssueActionRecordMapper actions,
                         IssueActionAttachmentMapper actionAttachments, ProjectMapper projects,
@@ -47,6 +48,12 @@ public class IssueService {
         this.attachmentService = attachmentService;
         this.numbers = numbers;
         this.events = events;
+    }
+
+    @Autowired
+    void configureBusinessTime(BusinessTime businessTime, IssueQuerySupport querySupport) {
+        this.businessTime = businessTime;
+        this.querySupport = querySupport;
     }
 
     public IssueOptionsResponse options(Long userId) {
@@ -139,34 +146,38 @@ public class IssueService {
 
         User creator = users.selectById(userId);
         events.publishEvent(new IssueCreatedMailEvent(issue.getId(), project.getId(), project.getName(), issue.getIssueNo(),
-            issue.getTitle(), "待分配", displayName(creator), LocalDateTime.now(BUSINESS_ZONE)));
+            issue.getTitle(), "待分配", displayName(creator), businessTime.now()));
         return createdResponse(issue);
+    }
+
+    public IssueListResponse list(Long userId, long page, long pageSize, IssueQueryCriteria criteria) {
+        if (criteria.getProjectId() != null) {
+            if (Boolean.TRUE.equals(criteria.getManagedOnly())) access.requireManager(criteria.getProjectId(), userId);
+            else access.requireMember(criteria.getProjectId(), userId);
+        }
+        IssueQuerySupport.Scope scope = Boolean.TRUE.equals(criteria.getManagedOnly())
+            ? IssueQuerySupport.Scope.MANAGER : IssueQuerySupport.Scope.MEMBER;
+        QueryWrapper<IssueRecord> query = querySupport.build(userId, criteria, scope)
+            .orderByDesc("created_at").orderByDesc("id");
+        Page<IssueRecord> result = issues.selectPage(new Page<>(page, pageSize), query);
+        return new IssueListResponse(result.getRecords().stream().map(this::listItem).toList(),
+            result.getCurrent(), result.getSize(), result.getTotal());
     }
 
     public IssueListResponse list(Long userId, long page, long pageSize, String keyword, Long projectId,
                                   IssueType issueType, IssuePriority priority, IssueStatus status, Long assigneeId,
                                   Boolean overdue, LocalDate createdFrom, LocalDate createdTo) {
-        if (projectId != null) access.requireMember(projectId, userId);
-        if (createdFrom != null && createdTo != null && createdFrom.isAfter(createdTo)) {
-            throw new BusinessException(ErrorCode.VALIDATION_ERROR, "创建日期范围不正确", HttpStatus.BAD_REQUEST);
-        }
-        QueryWrapper<IssueRecord> query = new QueryWrapper<>();
-        query.exists("SELECT 1 FROM project_member pm WHERE pm.project_id = issue_record.project_id AND pm.user_id = {0}", userId);
-        String value = keyword == null ? "" : keyword.trim();
-        if (!value.isEmpty()) query.and(item -> item.like("issue_no", value).or().like("title", value));
-        if (projectId != null) query.eq("project_id", projectId);
-        if (issueType != null) query.eq("issue_type", issueType);
-        if (priority != null) query.eq("priority", priority);
-        if (status != null) query.eq("status", status);
-        if (assigneeId != null) query.eq("assignee_id", assigneeId);
-        if (createdFrom != null) query.ge("created_at", createdFrom.atStartOfDay());
-        if (createdTo != null) query.lt("created_at", createdTo.plusDays(1).atStartOfDay());
-        LocalDate today = today();
-        if (Boolean.TRUE.equals(overdue)) query.isNotNull("due_date").lt("due_date", today).ne("status", IssueStatus.CLOSED);
-        else if (Boolean.FALSE.equals(overdue)) query.and(item -> item.isNull("due_date").or().ge("due_date", today).or().eq("status", IssueStatus.CLOSED));
-        query.orderByDesc("created_at").orderByDesc("id");
-        Page<IssueRecord> result = issues.selectPage(new Page<>(page, pageSize), query);
-        return new IssueListResponse(result.getRecords().stream().map(this::listItem).toList(), result.getCurrent(), result.getSize(), result.getTotal());
+        IssueQueryCriteria criteria = new IssueQueryCriteria();
+        criteria.setKeyword(keyword);
+        criteria.setProjectId(projectId);
+        criteria.setIssueType(issueType);
+        criteria.setPriority(priority);
+        criteria.setStatus(status);
+        criteria.setAssigneeId(assigneeId);
+        criteria.setOverdue(overdue);
+        criteria.setCreatedFrom(createdFrom);
+        criteria.setCreatedTo(createdTo);
+        return list(userId, page, pageSize, criteria);
     }
 
     public IssueDetailResponse detail(Long userId, Long issueId) {
@@ -266,7 +277,7 @@ public class IssueService {
             : new UserSummaryResponse(user.getId(), user.getUsername(), displayName(user));
     }
 
-    private static LocalDate today() { return LocalDate.now(BUSINESS_ZONE); }
+    private LocalDate today() { return businessTime.today(); }
     private static String trimToNull(String value) { if (value == null) return null; String result = value.trim(); return result.isEmpty() ? null : result; }
     private static String displayName(User user) { if (user == null) return null; return user.getDisplayName() == null || user.getDisplayName().isBlank() ? user.getUsername() : user.getDisplayName(); }
     private static CreateIssueResponse createdResponse(IssueRecord issue) { return new CreateIssueResponse(issue.getId(), issue.getIssueNo(), issue.getStatus()); }

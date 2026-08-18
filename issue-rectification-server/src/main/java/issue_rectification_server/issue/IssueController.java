@@ -10,7 +10,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -40,17 +39,8 @@ public class IssueController {
     public ApiResponse<IssueListResponse> list(@AuthenticationPrincipal SessionPrincipal principal,
                                                @RequestParam(defaultValue = "1") @Min(1) long page,
                                                @RequestParam(defaultValue = "20") @Min(1) @Max(100) long pageSize,
-                                               @RequestParam(required = false) String keyword,
-                                               @RequestParam(required = false) Long projectId,
-                                               @RequestParam(required = false) IssueType issueType,
-                                               @RequestParam(required = false) IssuePriority priority,
-                                               @RequestParam(required = false) IssueStatus status,
-                                               @RequestParam(required = false) Long assigneeId,
-                                               @RequestParam(required = false) Boolean overdue,
-                                               @RequestParam(required = false) LocalDate createdFrom,
-                                               @RequestParam(required = false) LocalDate createdTo) {
-        return ApiResponse.ok(service.list(principal.userId(), page, pageSize, keyword, projectId, issueType,
-            priority, status, assigneeId, overdue, createdFrom, createdTo));
+                                               @ModelAttribute IssueQueryCriteria criteria) {
+        return ApiResponse.ok(service.list(principal.userId(), page, pageSize, criteria));
     }
 
     @GetMapping("/{issueId}")

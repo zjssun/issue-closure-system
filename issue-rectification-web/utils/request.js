@@ -84,8 +84,21 @@ function uploadFile(options) {
   return promise
 }
 
+function readDownloadedError(tempFilePath, callback) {
+  if (!tempFilePath) {
+    callback({})
+    return
+  }
+  wx.getFileSystemManager().readFile({
+    filePath: tempFilePath,
+    encoding: 'utf8',
+    success(result) { callback(parseJson(result.data)) },
+    fail() { callback({}) },
+  })
+}
+
 function downloadFile(options) {
-  const { path, suppressUnauthorizedRedirect = false } = options
+  const { path, suppressUnauthorizedRedirect = false, fallbackMessage = '文件下载失败，请稍后重试' } = options
   return new Promise((resolve, reject) => {
     wx.downloadFile({
       url: `${API_BASE_URL}${path}`,
@@ -97,10 +110,12 @@ function downloadFile(options) {
           return
         }
         if (response.statusCode === 401 && !suppressUnauthorizedRedirect) clearExpiredSession()
-        reject({ statusCode: response.statusCode, code: 'DOWNLOAD_FAILED', message: '附件下载失败，请稍后重试' })
+        readDownloadedError(response.tempFilePath, (body) => {
+          reject(normalizeError(response.statusCode, body, fallbackMessage))
+        })
       },
       fail() {
-        reject({ statusCode: 0, code: 'NETWORK_ERROR', message: '附件下载失败，请检查网络后重试' })
+        reject({ statusCode: 0, code: 'NETWORK_ERROR', message: '文件下载失败，请检查网络后重试' })
       },
     })
   })

@@ -2,6 +2,7 @@ const authApi = require('../../services/auth')
 const authStore = require('../../stores/auth')
 const projectApi = require('../../services/project')
 const acceptanceApi = require('../../services/acceptance')
+const dashboardApi = require('../../services/dashboard')
 const recentProjectStore = require('../../utils/recent-project')
 
 Page({
@@ -12,6 +13,7 @@ Page({
     recentProject: null,
     recentProjectLoading: false,
     canAccept: false,
+    canDashboard: false,
   },
 
   onShow() {
@@ -28,6 +30,7 @@ Page({
       })
       this.loadRecentProject(user)
       this.loadAcceptanceAccess()
+      this.loadDashboardAccess()
     }).catch((error) => {
       if (error.statusCode !== 401) wx.showToast({ title: error.message || '加载用户信息失败', icon: 'none' })
     }).finally(() => this.setData({ loading: false }))
@@ -37,6 +40,11 @@ Page({
     acceptanceApi.getOptions().then((options) => {
       this.setData({ canAccept: Boolean(options.managerProjects && options.managerProjects.length) })
     }).catch(() => this.setData({ canAccept: false }))
+  },
+  loadDashboardAccess() {
+    dashboardApi.getOptions().then((options) => {
+      this.setData({ canDashboard: Boolean(options.managerProjects && options.managerProjects.length) })
+    }).catch(() => this.setData({ canDashboard: false }))
   },
   loadRecentProject(user) {
     const cachedProject = recentProjectStore.getRecentProject(user.id)
@@ -91,6 +99,7 @@ Page({
   goIssues() { wx.navigateTo({ url: '/pages/issue/list/index' }) },
   goRectifications() { wx.navigateTo({ url: '/pages/rectification/mine/index' }) },
   goAcceptances() { wx.navigateTo({ url: '/pages/acceptance/pending/index' }) },
+  goDashboard() { wx.navigateTo({ url: '/pages/dashboard/index' }) },
   goSettings() { wx.navigateTo({ url: '/pages/settings/index' }) },
 
   logout() {

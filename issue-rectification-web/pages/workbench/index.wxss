@@ -1,5 +1,10 @@
+.workbench-scroll {
+  height: 100vh;
+  background: #f3f4f6;
+}
+
 .workbench-page {
-  min-height: 100vh;
+  min-height: 100%;
   padding: 214rpx 30rpx 188rpx;
   box-sizing: border-box;
   background: #f3f4f6;

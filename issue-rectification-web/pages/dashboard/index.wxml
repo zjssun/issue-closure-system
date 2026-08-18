@@ -1,0 +1,27 @@
+<scroll-view class="dashboard-scroll" scroll-y="true" enhanced="true" show-scrollbar="false" refresher-enabled="{{!noManagerProjects}}" refresher-triggered="{{refreshing}}" bindrefresherrefresh="onRefresh">
+  <view class="dashboard-page">
+    <view class="top-bar"><view class="back-button" bindtap="goBack"><text class="back-chevron">‹</text><text>返回</text></view><view class="top-title">统计看板</view><view class="top-placeholder"></view></view>
+    <view class="filter-card" wx:if="{{!noManagerProjects}}">
+      <view class="filter-label">统计项目</view>
+      <picker mode="selector" range="{{projectOptions}}" range-key="label" value="{{projectIndex}}" bindchange="onProjectChange"><view class="picker-value">{{projectOptions[projectIndex].label}}</view></picker>
+      <view class="filter-label date-label">创建日期范围</view>
+      <view class="date-row"><picker class="date-picker" mode="date" value="{{startDate}}" data-field="startDate" bindchange="onDateChange"><view class="date-value">{{startDate}}</view></picker><text>至</text><picker class="date-picker" mode="date" value="{{endDate}}" data-field="endDate" bindchange="onDateChange"><view class="date-value">{{endDate}}</view></picker></view>
+      <view class="filter-actions"><button class="reset-button" bindtap="reset">重置</button><button class="query-button" bindtap="search">查询</button></view>
+      <view class="range-tip">统计范围最多 {{maxRangeDays}} 天，起止日期均包含。</view>
+    </view>
+    <view class="state-card" wx:if="{{loading}}">正在汇总统计数据…</view>
+    <view class="state-card error" wx:elif="{{failed}}"><view>统计看板加载失败</view><button class="retry-button" bindtap="retry">重新加载</button></view>
+    <view class="state-card" wx:elif="{{noManagerProjects}}"><view class="empty-title">暂无负责项目</view><view class="empty-text">统计看板只展示你担任项目负责人的项目。</view></view>
+    <block wx:elif="{{summary}}">
+      <view class="summary-meta"><text>{{summary.startDate}} 至 {{summary.endDate}}</text><text>生成于 {{summary.generatedAtText}}</text></view>
+      <view class="metric-grid"><view class="metric-card tone-{{item.tone}} {{item.disabled ? 'metric-disabled' : ''}}" wx:for="{{metrics}}" wx:key="key" data-key="{{item.key}}" bindtap="openMetric"><text class="metric-label">{{item.label}}</text><text class="metric-value">{{item.value}}</text><text class="metric-open" wx:if="{{!item.disabled}}">查看问题 ›</text></view></view>
+      <view class="chart-card"><view class="card-title">状态分布</view><view class="bar-row" wx:for="{{statusDistribution}}" wx:key="code"><view class="bar-head"><text>{{item.name}}</text><text>{{item.count}}</text></view><view class="bar-track"><view class="bar-fill status-{{item.code}}" style="width: {{item.width}}"></view></view></view></view>
+      <view class="chart-card"><view class="card-title">类型分布</view><view class="bar-row" wx:for="{{typeDistribution}}" wx:key="code"><view class="bar-head"><text>{{item.name}}</text><text>{{item.count}}</text></view><view class="bar-track"><view class="bar-fill type-fill" style="width: {{item.width}}"></view></view></view></view>
+      <view class="chart-card"><view class="card-title">优先级分布</view><view class="bar-row" wx:for="{{priorityDistribution}}" wx:key="code"><view class="bar-head"><text>{{item.name}}</text><text>{{item.count}}</text></view><view class="bar-track"><view class="bar-fill priority-{{item.code}}" style="width: {{item.width}}"></view></view></view></view>
+      <view class="chart-card"><view class="card-title">新增 / 关闭趋势</view><view class="card-caption">新增按登记日期、关闭按关闭日期统计</view><view class="trend-legend"><text><text class="legend-dot created-dot"></text>新增</text><text><text class="legend-dot closed-dot"></text>关闭</text></view><view class="trend-row" wx:for="{{trend}}" wx:key="date"><text class="trend-date">{{item.dateText}}</text><view class="trend-bars"><view class="trend-line"><view class="trend-fill created-fill" style="width: {{item.createdWidth}}"></view><text>{{item.created}}</text></view><view class="trend-line"><view class="trend-fill closed-fill" style="width: {{item.closedWidth}}"></view><text>{{item.closed}}</text></view></view></view></view>
+      <view class="chart-card"><view class="card-title">责任人概览</view><view class="card-caption">仅表示当前责任归属，不作为人员绩效评价。</view><view class="empty-inline" wx:if="{{!assignees.length}}">暂无责任人统计</view><view class="assignee-row" wx:for="{{assignees}}" wx:key="userId"><view class="assignee-name">{{item.name}}</view><view class="assignee-values"><text>待处理 {{item.pending}}</text><text>待验收 {{item.pendingAcceptance}}</text><text>已关闭 {{item.closed}}</text><text class="danger-text">超期 {{item.overdue}}</text></view></view></view>
+      <view class="chart-card"><view class="card-title">超期 Top 10</view><view class="empty-inline" wx:if="{{!overdueTop.length}}">当前范围内没有超期未关闭问题</view><view class="overdue-row" wx:for="{{overdueTop}}" wx:key="issueId" data-id="{{item.issueId}}" bindtap="openIssue" hover-class="row-hover"><view class="overdue-head"><text class="issue-no">{{item.issueNo}}</text><text class="overdue-days">超期 {{item.overdueDays}} 天</text></view><view class="overdue-title">{{item.title}}</view><view class="overdue-meta"><text>{{item.projectName}}</text><text>{{item.priorityLabel}} · {{item.statusLabel}}</text><text>责任人：{{item.assigneeName}}</text><text>期限：{{item.dueDate}}</text></view></view></view>
+      <view class="scope-note">统计仅包含当前账号担任项目负责人的项目，并排除已删除问题。</view>
+    </block>
+  </view>
+</scroll-view>

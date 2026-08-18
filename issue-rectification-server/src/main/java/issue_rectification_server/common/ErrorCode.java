@@ -52,4 +52,10 @@ public final class ErrorCode {
     public static final String ACCEPTANCE_COMMENT_REQUIRED = "ACCEPTANCE_COMMENT_REQUIRED";
     public static final String ACCEPTANCE_NOT_ALLOWED = "ACCEPTANCE_NOT_ALLOWED";
     public static final String ISSUE_ALREADY_CLOSED = "ISSUE_ALREADY_CLOSED";
+
+    public static final String DASHBOARD_DATE_RANGE_INVALID = "DASHBOARD_DATE_RANGE_INVALID";
+    public static final String DASHBOARD_DATE_RANGE_TOO_LARGE = "DASHBOARD_DATE_RANGE_TOO_LARGE";
+    public static final String EXPORT_PROJECT_REQUIRED = "EXPORT_PROJECT_REQUIRED";
+    public static final String EXPORT_ROW_LIMIT_EXCEEDED = "EXPORT_ROW_LIMIT_EXCEEDED";
+    public static final String EXPORT_GENERATION_FAILED = "EXPORT_GENERATION_FAILED";
 }

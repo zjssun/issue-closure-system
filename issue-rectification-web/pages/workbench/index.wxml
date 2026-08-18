@@ -1,4 +1,5 @@
-<view class="workbench-page" wx:if="{{!loading && user}}">
+<scroll-view class="workbench-scroll" scroll-y="true" enhanced="true" show-scrollbar="false" wx:if="{{!loading && user}}">
+  <view class="workbench-page">
   <view class="hero-card">
     <view class="hero-top">
       <view class="welcome">你好，{{user.displayName}}</view>
@@ -51,8 +52,10 @@
     <view class="entry-card" bindtap="goIssues" hover-class="entry-card-hover" hover-stay-time="80"><view class="entry-icon orange"><image class="entry-icon-image" src="/assets/icons/workbench-issue.svg" mode="aspectFit" /></view><view class="entry-title">问题</view></view>
     <view class="entry-card" bindtap="goRectifications" hover-class="entry-card-hover" hover-stay-time="80"><view class="entry-icon green"><image class="entry-icon-image" src="/assets/icons/workbench-rectification.svg" mode="aspectFit" /></view><view class="entry-title">整改</view></view>
     <view class="entry-card" wx:if="{{canAccept}}" bindtap="goAcceptances" hover-class="entry-card-hover" hover-stay-time="80"><view class="entry-icon purple"><image class="entry-icon-image" src="/assets/icons/workbench-acceptance.svg" mode="aspectFit" /></view><view class="entry-title">验收</view></view>
+    <view class="entry-card" wx:if="{{canDashboard}}" bindtap="goDashboard" hover-class="entry-card-hover" hover-stay-time="80"><view class="entry-icon purple"><image class="entry-icon-image" src="/assets/icons/workbench-dashboard.svg" mode="aspectFit" /></view><view class="entry-title">统计</view></view>
     <view class="entry-card settings-card" bindtap="goSettings" hover-class="entry-card-hover" hover-stay-time="80"><view class="entry-icon slate"><image class="entry-icon-image" src="/assets/icons/workbench-settings.svg" mode="aspectFit" /></view><view class="entry-title">账号设置</view></view>
   </view>
-</view>
+  </view>
+</scroll-view>
 <view class="loading-state" wx:else>正在恢复登录状态…</view>
 <view class="bottom-nav"><view class="nav-item active"><text class="nav-icon">⌂</text><text>工作台</text></view><view class="nav-item" bindtap="goIssues"><text class="nav-icon">▤</text><text>问题</text></view><view class="nav-item" bindtap="goRectifications"><text class="nav-icon">✓</text><text>整改</text></view></view>

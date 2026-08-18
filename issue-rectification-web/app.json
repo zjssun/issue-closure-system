@@ -3,6 +3,7 @@
     "pages/login/index",
     "pages/register/index",
     "pages/workbench/index",
+    "pages/dashboard/index",
     "pages/settings/index",
     "pages/project/list/index",
     "pages/project/detail/index",
